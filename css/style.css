@@ -16,6 +16,15 @@ body{
 
   font-family: 'LINE Seed JP', sans-serif;
 }
+
+.material-symbols-outlined {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    overflow: hidden;
+    white-space: nowrap;
+    vertical-align: middle;
+}
   
 .logo{
 display:flex;
@@ -30,6 +39,7 @@ width:28px;
 height:28px;
 object-fit:contain;
 }
+
 /* ===== ヘッダー全体 ===== */
 .main-header{
 position:fixed;
