@@ -723,6 +723,76 @@ function createLikeButton(id){
   `;
 }
 
+// HTML表示用のエスケープ
+function escapeNewsHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => {
+    const map = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    };
+
+    return map[char];
+  });
+}
+
+
+// <br> とセル内改行に対応したテキスト整形
+function formatNewsText(value) {
+  return escapeNewsHTML(value)
+    // <br>、<br/>、<br /> に対応
+    .replace(/&lt;br\s*\/?&gt;/gi, "<br>")
+    // セル内改行に対応
+    .replace(/\r\n|\r|\n/g, "<br>");
+}
+
+
+// YYYY-MM-DD と YYYY/MM/DD の両方に対応した日付変換
+function parseNewsDate(value) {
+
+  if (!value) return null;
+
+  const match = String(value).trim().match(
+    /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/
+  );
+
+  if (!match) return null;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+
+  const date = new Date(year, month - 1, day);
+
+  // 存在しない日付を除外
+  if (
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day
+  ) {
+    return null;
+  }
+
+  return date;
+}
+
+
+// 日付表示を YYYY-MM-DD に統一
+function formatNewsDate(value) {
+
+  const date = parseNewsDate(value);
+
+  if (!date) return escapeNewsHTML(value || "");
+
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
 function renderNews(newsData, showAll = false, prefix = ""){
 
   const now = new Date();
@@ -735,8 +805,9 @@ function renderNews(newsData, showAll = false, prefix = ""){
     let isExpired = false;
 
     if(item.end_date){
-      const end = new Date(item.end_date);
-      if(end < now){
+      const end = parseNewsDate(item.end_date);
+
+      if(end && end < now){
         isExpired = true;
       }
     }
@@ -747,10 +818,16 @@ function renderNews(newsData, showAll = false, prefix = ""){
 
     // ===== NEW判定 =====
     let isNew = false;
+
     if(item.start_date){
-      const start = new Date(item.start_date);
-      const diff = (now - start) / (1000 * 60 * 60 * 24);
-      if(diff <= 3) isNew = true;
+
+      const start = parseNewsDate(item.start_date);
+
+      if(start){
+        const diff = (now - start) / (1000 * 60 * 60 * 24);
+
+        if(diff <= 3) isNew = true;
+      }
     }
     
     html += `
@@ -758,14 +835,14 @@ function renderNews(newsData, showAll = false, prefix = ""){
 
         <div class="news-header">
           <span class="material-symbols-outlined news-icon">feed</span>
-          <span class="news-date">${item.start_date || ""}</span>
+          <span class="news-date">${formatNewsDate(item.start_date)}</span>
           ${isNew ? `<span class="news-badge">NEW</span>` : ""}
         </div>
 
-        <div class="news-title">${item.title}</div>
+        <div class="news-title">${formatNewsText(item.title)}</div>
 
         <div class="news-content">
-          ${item.content || ""}
+          ${formatNewsText(item.content)}
         </div>
 
         ${item.link ? `
@@ -797,8 +874,13 @@ function loadNews(){
     if(!data.length) return;
     
     // 日付ソート
-    data.sort((a,b)=>{
-      return new Date(b.start_date) - new Date(a.start_date);
+    data.sort((a, b) => {
+
+      const dateA = parseNewsDate(a.start_date);
+      const dateB = parseNewsDate(b.start_date);
+
+      return (dateB?.getTime() || 0) - (dateA?.getTime() || 0);
+
     });
 
     // ★ここを丸ごと置き換え
@@ -850,7 +932,14 @@ function loadNewsPage(){
       const data = parseCSV(text);
 
       // 日付降順
-      data.sort((a,b)=> new Date(b.start_date) - new Date(a.start_date));
+      data.sort((a, b) => {
+
+        const dateA = parseNewsDate(a.start_date);
+        const dateB = parseNewsDate(b.start_date);
+
+        return (dateB?.getTime() || 0) - (dateA?.getTime() || 0);
+
+      });
 
       // ★全表示（期間制限なし）
       document.getElementById("newsPageList").innerHTML =
