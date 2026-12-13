@@ -27,6 +27,10 @@ function formatGoodsPeriod(
   endTime
 ){
 
+  // 日付形式を統一
+  startDate = normalizeEventDate(startDate);
+  endDate = normalizeEventDate(endDate);
+
   const start =
     formatJapaneseDate(startDate);
 
@@ -50,7 +54,7 @@ function formatGoodsPeriod(
   }
 
   // 同日
-  if(startDate===endDate){
+  if(startDate === endDate){
 
     if(startTime && endTime){
 
@@ -68,18 +72,18 @@ function formatGoodsPeriod(
 
   }
 
-  let s=start;
-  let e=end;
+  let s = start;
+  let e = end;
 
   if(startTime){
 
-    s+=` ${startTime}`;
+    s += ` ${startTime}`;
 
   }
 
   if(endTime){
 
-    e+=` ${endTime}`;
+    e += ` ${endTime}`;
 
   }
 
@@ -104,18 +108,42 @@ function renderGoodsList(goods){
 
     }
 
+    // 日付形式を統一
+    const onsiteStart =
+      item.onsite_start_date
+        ? new Date(
+            normalizeEventDate(item.onsite_start_date)
+            + "T00:00:00+09:00"
+          )
+        : null;
+
+    const onsiteEnd =
+      item.onsite_end_date
+        ? new Date(
+            normalizeEventDate(item.onsite_end_date)
+            + "T23:59:59+09:00"
+          )
+        : null;
+
+    const onlineStart =
+      item.online_start_date
+        ? new Date(
+            normalizeEventDate(item.online_start_date)
+            + "T00:00:00+09:00"
+          )
+        : null;
+
+    const onlineEnd =
+      item.online_end_date
+        ? new Date(
+            normalizeEventDate(item.online_end_date)
+            + "T23:59:59+09:00"
+          )
+        : null;
+
+
     // 強制的に販売終了へ
     if(item.status === "終了"){
-
-      const onsiteStart =
-        item.onsite_start_date
-          ? new Date(item.onsite_start_date + "T00:00:00")
-          : null;
-
-      const onlineStart =
-        item.online_start_date
-          ? new Date(item.online_start_date + "T00:00:00")
-          : null;
 
       item.sortDate =
         [onsiteStart, onlineStart]
@@ -128,30 +156,12 @@ function renderGoodsList(goods){
 
     }
 
-    const onsiteStart =
-      item.onsite_start_date
-        ? new Date(item.onsite_start_date + "T00:00:00")
-        : null;
-
-    const onsiteEnd =
-      item.onsite_end_date
-        ? new Date(item.onsite_end_date + "T23:59:59")
-        : null;
-
-    const onlineStart =
-      item.online_start_date
-        ? new Date(item.online_start_date + "T00:00:00")
-        : null;
-
-    const onlineEnd =
-      item.online_end_date
-        ? new Date(item.online_end_date + "T23:59:59")
-        : null;
 
     const latestStart =
       [onsiteStart, onlineStart]
-      .filter(Boolean)
-      .sort((a,b)=>b-a)[0];
+        .filter(Boolean)
+        .sort((a,b)=>b-a)[0];
+
 
     // 現地販売中
     const onsiteNow =
@@ -159,11 +169,13 @@ function renderGoodsList(goods){
       onsiteStart <= today &&
       (!onsiteEnd || onsiteEnd >= today);
 
+
     // 通販販売中
     const onlineNow =
       onlineStart &&
       onlineStart <= today &&
       (!onlineEnd || onlineEnd >= today);
+
 
     // どちらか販売中
     if(onsiteNow || onlineNow){
@@ -174,6 +186,7 @@ function renderGoodsList(goods){
       return;
 
     }
+
 
     // まだどちらも始まっていない
     item.sortDate = latestStart;
@@ -190,9 +203,12 @@ function renderGoodsList(goods){
 
   });
 
+
+  // 日付順に並び替え
   now.sort((a,b)=>b.sortDate-a.sortDate);
   future.sort((a,b)=>b.sortDate-a.sortDate);
   past.sort((a,b)=>b.sortDate-a.sortDate);
+
 
   document.getElementById("goodsNowList").innerHTML =
     now.length
@@ -229,13 +245,13 @@ function createGoodsCard(goods){
 
     ${
       goods.series
-      ? `<span class="event-tag">#${goods.series}</span>`
+      ? `<span class="event-tag">#${formatEventText(goods.series)}</span>`
       : ""
     }
 
     ${
       goods.category
-      ? `<span class="event-tag">#${goods.category}</span>`
+      ? `<span class="event-tag">#${formatEventText(goods.category)}</span>`
       : ""
     }
 
@@ -245,7 +261,7 @@ function createGoodsCard(goods){
 
     <h3 class="event-title">
 
-      ${goods.title}
+      ${formatEventText(goods.title)}
 
     </h3>
 
@@ -287,7 +303,7 @@ function createGoodsCard(goods){
               store
             </span>
 
-            ${goods.onsite_location}
+            ${formatEventText(goods.onsite_location)}
 
           </div>
 
@@ -332,7 +348,7 @@ function createGoodsCard(goods){
               shopping_cart
             </span>
 
-            ${goods.online_name}
+            ${formatEventText(goods.online_name)}
 
           </div>
 
@@ -388,11 +404,11 @@ function showGoodsDetail(id){
         <div class="event-tags">
 
           ${goods.series
-            ? `<span class="event-tag">#${goods.series}</span>`
+            ? `<span class="event-tag">#${formatEventText(goods.series)}</span>`
             : ""}
 
           ${goods.category
-            ? `<span class="event-tag">#${goods.category}</span>`
+            ? `<span class="event-tag">#${formatEventText(goods.category)}</span>`
             : ""}
 
         </div>
@@ -407,7 +423,7 @@ function showGoodsDetail(id){
 
       <h1 class="event-detail-title">
 
-        ${goods.title}
+        ${formatEventText(goods.title)}
 
       </h1>
 
@@ -455,7 +471,7 @@ function showGoodsDetail(id){
 
       </h3>
 
-      <p>${goods.description}</p>
+      <p>${formatEventText(goods.description)}</p>
 
       ${
         goods.detail_link
@@ -538,7 +554,7 @@ function showGoodsDetail(id){
                 store
               </span>
 
-              ${goods.onsite_location}
+              ${formatEventText(goods.onsite_location)}
 
             </p>
 
@@ -547,10 +563,10 @@ function showGoodsDetail(id){
             <button
               class="goods-action-btn"
               onclick="openCalendarModal(
-                '${goods.title}（現地販売）',
+                '${goods.title.replace(/'/g, "\\'").replace(/\r?\n/g, " ")}（現地販売）',
                 '${goods.onsite_start_date}',
                 '${goods.onsite_end_date}',
-                '${goods.onsite_location}',
+                '${formatEventText(goods.onsite_location)}',
                 ''
               )">
 
@@ -581,7 +597,7 @@ function showGoodsDetail(id){
               ${
                 goods.sale_type
                 ? `<span class="goods-badge">
-                    ${goods.sale_type}
+                    ${formatEventText(goods.sale_type)}
                   </span>`
                 : ""
               }
@@ -589,7 +605,7 @@ function showGoodsDetail(id){
               ${
                 goods.shipping
                 ? `<span class="goods-badge">
-                    ${goods.shipping}
+                    ${formatEventText(goods.shipping)}
                   </span>`
                 : ""
               }
@@ -617,7 +633,7 @@ function showGoodsDetail(id){
                 shopping_cart
               </span>
 
-              ${goods.online_name}
+              ${formatEventText(goods.online_name)}
 
             </p>
 
@@ -645,10 +661,10 @@ function showGoodsDetail(id){
             <button
               class="goods-action-btn"
               onclick="openCalendarModal(
-                '${goods.title}（通販）',
+                '${goods.title.replace(/'/g, "\\'").replace(/\r?\n/g, " ")}（通販）',
                 '${goods.online_start_date}',
                 '${goods.online_end_date}',
-                '${goods.online_name}',
+                '${formatEventText(goods.online_name)}',
                 ''
               )">
 
@@ -860,7 +876,7 @@ function shareGoodsToX(id){
     id;
 
   const text =
-`${goods.title}
+`${formatEventText(goods.title)}
 ▼非公式ファンサイトでグッズの詳細を見る
 ${url}
 #ドズル社データベース`;
@@ -887,7 +903,7 @@ function shareGoodsToLine(id){
     id;
 
   const text =
-`${goods.title}
+`${formatEventText(goods.title)}
 ${url}`;
 
   window.open(

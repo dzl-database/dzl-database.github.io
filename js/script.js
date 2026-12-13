@@ -130,7 +130,6 @@ function parseCSV(text){
       }
 
       row.push(value);
-
       rows.push(row);
 
       row = [];
@@ -553,9 +552,11 @@ let calendarData = {};
 
 function formatJP(dateStr){
 
-  if(!dateStr || dateStr.trim()==="") return "";
+  if(!dateStr || dateStr.trim() === "") return "";
 
-  const clean = dateStr.trim().split("T")[0];
+  const clean = normalizeEventDate(
+    dateStr.trim().split("T")[0]
+  );
 
   const parts = clean.split("-");
 
@@ -568,9 +569,14 @@ function formatJP(dateStr){
   if(!y || !m || !d) return "";
 
   return `${y}/${m}/${d}`;
+
 }
 
 function openCalendarModal(title,start,end,location,details){
+
+  // 日付形式を統一
+  start = normalizeEventDate(start);
+  end = normalizeEventDate(end);
 
   calendarData = { title, start, end, location, details };
 
@@ -578,6 +584,7 @@ function openCalendarModal(title,start,end,location,details){
 
   const startText = start ? `(${formatJP(start)})` : "";
   const endText   = end ? `(${formatJP(end)})` : "";
+
   const periodText = (start && end)
     ? `(${formatJP(start)}〜${formatJP(end)})`
     : startText;
@@ -587,6 +594,7 @@ function openCalendarModal(title,start,end,location,details){
   document.getElementById("periodText").innerText = periodText;
 
   document.getElementById("calendarModal").classList.add("active");
+
 }
 
 function closeCalendarModal(){
@@ -1730,6 +1738,47 @@ window.addEventListener("hashchange", () => {
 });
 
 // =========================
+// テキストの改行処理
+// =========================
+
+function formatEventText(text){
+
+  if(!text) return "";
+
+  return String(text)
+
+    // HTMLとして解釈される文字をエスケープ
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;")
+
+    // <br> を改行に変換
+    .replace(/&lt;br\s*\/?&gt;/gi, "<br>")
+
+    // セル内改行を <br> に変換
+    .replace(/\r\n|\r|\n/g, "<br>");
+
+}
+
+
+// =========================
+// 日付の正規化
+// =========================
+
+function normalizeEventDate(dateStr){
+
+  if(!dateStr) return "";
+
+  return String(dateStr)
+    .trim()
+    .replace(/\//g, "-");
+
+}
+
+
+// =========================
 // 日本時間の日付フォーマット
 // =========================
 
@@ -1737,7 +1786,13 @@ function formatJapaneseDate(dateStr){
 
   if(!dateStr) return "";
 
-  const date = new Date(dateStr + "T00:00:00+09:00");
+  const normalized =
+    normalizeEventDate(dateStr);
+
+  const date =
+    new Date(normalized + "T00:00:00+09:00");
+
+  if(isNaN(date.getTime())) return "";
 
   const week = [
     "日",
@@ -1759,14 +1814,23 @@ function formatJapaneseDate(dateStr){
 
 function formatEventPeriod(event){
 
-  const startDate = formatJapaneseDate(event.start_date);
-  const endDate   = formatJapaneseDate(event.end_date);
+  const startDateRaw =
+    normalizeEventDate(event.start_date);
+
+  const endDateRaw =
+    normalizeEventDate(event.end_date);
+
+  const startDate =
+    formatJapaneseDate(startDateRaw);
+
+  const endDate =
+    formatJapaneseDate(endDateRaw);
 
   const startTime = event.start_time?.trim();
   const endTime   = event.end_time?.trim();
 
   // 終了日なし（終了日未定・常設）
-  if(!event.end_date){
+  if(!endDateRaw){
 
     if(startTime){
 
@@ -1779,7 +1843,7 @@ function formatEventPeriod(event){
   }
 
   // 同じ日
-  if(event.start_date === event.end_date){
+  if(startDateRaw === endDateRaw){
 
     if(startTime && endTime){
 

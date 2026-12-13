@@ -44,9 +44,18 @@ function renderEventList(events){
 
     }
 
-    const start = new Date(event.start_date + "T00:00:00");
-    const end = event.end_date
-      ? new Date(event.end_date + "T23:59:59")
+    const startDate =
+      normalizeEventDate(event.start_date);
+
+    const endDate =
+      normalizeEventDate(event.end_date);
+
+    const start = new Date(
+      startDate + "T00:00:00+09:00"
+    );
+
+    const end = endDate
+      ? new Date(endDate + "T23:59:59+09:00")
       : null;
 
     if(start > today){
@@ -67,17 +76,34 @@ function renderEventList(events){
 
   });
 
+
+  // 日付順に並び替え
+  // YYYY-MM-DD / YYYY/MM/DD の両方に対応
+
   now.sort((a, b) =>
-    new Date(b.start_date) - new Date(a.start_date)
+    new Date(
+      normalizeEventDate(b.start_date)
+    ) - new Date(
+      normalizeEventDate(a.start_date)
+    )
   );
 
   future.sort((a, b) =>
-    new Date(b.start_date) - new Date(a.start_date)
+    new Date(
+      normalizeEventDate(b.start_date)
+    ) - new Date(
+      normalizeEventDate(a.start_date)
+    )
   );
 
   past.sort((a, b) =>
-    new Date(b.start_date) - new Date(a.start_date)
+    new Date(
+      normalizeEventDate(b.start_date)
+    ) - new Date(
+      normalizeEventDate(a.start_date)
+    )
   );
+
 
   document.getElementById("eventNowList").innerHTML =
     now.length
@@ -114,13 +140,13 @@ function createEventCard(event){
 
     ${
       event.series
-      ? `<span class="event-tag">#${event.series}</span>`
+      ? `<span class="event-tag">#${formatEventText(event.series)}</span>`
       : ""
     }
 
     ${
       event.category
-      ? `<span class="event-tag">#${event.category}</span>`
+      ? `<span class="event-tag">#${formatEventText(event.category)}</span>`
       : ""
     }
 
@@ -130,7 +156,7 @@ function createEventCard(event){
 
     <h3 class="event-title">
 
-      ${event.title}
+      ${formatEventText(event.title)}
 
     </h3>
 
@@ -152,7 +178,7 @@ function createEventCard(event){
       location_on
     </span>
 
-    ${event.location}
+    ${formatEventText(event.location)}
 
   </p>
 
@@ -198,9 +224,9 @@ function showEventDetail(id){
 
         <div class="event-tags">
 
-          ${event.series ? `<span class="event-tag">#${event.series}</span>` : ""}
+          ${event.series ? `<span class="event-tag">#${formatEventText(event.series)}</span>` : ""}
 
-          ${event.category ? `<span class="event-tag">#${event.category}</span>` : ""}
+          ${event.category ? `<span class="event-tag">#${formatEventText(event.category)}</span>` : ""}
 
         </div>
 
@@ -214,7 +240,7 @@ function showEventDetail(id){
 
       <h1 class="event-detail-title">
 
-        ${event.title}
+        ${formatEventText(event.title)}
 
       </h1>
 
@@ -262,7 +288,7 @@ function showEventDetail(id){
 
       </h3>
 
-      <p>${event.description}</p>
+      <p>${formatEventText(event.description)}</p>
 
     </div>
 
@@ -294,7 +320,7 @@ function showEventDetail(id){
 
       </h3>
 
-      <p>${event.location}</p>
+      <p>${formatEventText(event.location)}</p>
 
     </div>
 
@@ -451,10 +477,10 @@ function showEventDetail(id){
         <button
           class="share-btn share-btn-calendar"
           onclick="openCalendarModal(
-            '${event.title}',
+            '${formatEventText(event.title)}',
             '${event.start_date}',
             '${event.end_date}',
-            '${event.location}',
+            '${formatEventText(event.location)}',
             '${event.note || ""}'
           )">
 
@@ -657,7 +683,7 @@ function shareToX(id){
     id;
 
   const text =
-`${event.title}
+`${formatEventText(event.title)}
 ▼非公式ファンサイトでイベントの詳細を見る
 ${url}
 #ドズル社データベース`;
@@ -684,7 +710,7 @@ function shareToLine(id){
     id;
 
   const text =
-`${event.title}
+`${formatEventText(event.title)}
 ${url}`;
 
   window.open(
@@ -752,13 +778,13 @@ function createRelatedEventCard(event){
 
     ${
       event.series
-      ? `<span class="event-tag">#${event.series}</span>`
+      ? `<span class="event-tag">#${formatEventText(event.series)}</span>`
       : ""
     }
 
     ${
       event.category
-      ? `<span class="event-tag">#${event.category}</span>`
+      ? `<span class="event-tag">#${formatEventText(event.category)}</span>`
       : ""
     }
 
@@ -766,7 +792,7 @@ function createRelatedEventCard(event){
 
   <div class="related-card-title">
 
-    ${event.title}
+    ${formatEventText(event.title)}
 
   </div>
 
@@ -851,13 +877,13 @@ function createRelatedGoodsCard(goods){
 
     ${
       goods.series
-      ? `<span class="event-tag">#${goods.series}</span>`
+      ? `<span class="event-tag">#${formatEventText(goods.series)}</span>`
       : ""
     }
 
     ${
       goods.category
-      ? `<span class="event-tag">#${goods.category}</span>`
+      ? `<span class="event-tag">#${formatEventText(goods.category)}</span>`
       : ""
     }
 
@@ -865,7 +891,7 @@ function createRelatedGoodsCard(goods){
 
   <div class="related-card-title">
 
-    ${goods.title}
+    ${formatEventText(goods.title)}
 
   </div>
 
@@ -899,7 +925,7 @@ function createRelatedGoodsCard(goods){
         store
       </span>
 
-      ${goods.onsite_location}
+      ${formatEventText(goods.onsite_location)}
 
     </div>
     `
@@ -936,7 +962,7 @@ function createRelatedGoodsCard(goods){
         shopping_cart
       </span>
 
-      ${goods.online_name}
+      ${formatEventText(goods.online_name)}
 
     </div>
     `
