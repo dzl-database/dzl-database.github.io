@@ -1276,6 +1276,15 @@ const map = {
 
 }
 
+// 改行・<br>に対応したHTML表示用
+function autoFormatText(value) {
+  return autoEscapeHTML(value)
+    // <br> と <br/> を改行タグとして反映
+    .replace(/&lt;br\s*\/?&gt;/gi, "<br>")
+    // セル内改行を改行タグに変換
+    .replace(/\r\n|\r|\n/g, "<br>");
+}
+
 // ------------------------------------------------------
 // イベントデータ
 // ------------------------------------------------------
@@ -1587,7 +1596,7 @@ const locationHTML = item.location || item.place
         ${item.method === "通販" ? "storefront" : "location_on"}
       </span>
       <span>
-        ${autoEscapeHTML(item.location || item.place)}
+        ${autoFormatText(item.location || item.place)}
       </span>
     </div>
   `
@@ -1637,7 +1646,7 @@ card.innerHTML = `
     </div>
 
     <h4 class="countdown-auto-title">
-      ${autoEscapeHTML(item.title)}
+      ${autoFormatText(item.title)}
     </h4>
 
     ${timeHTML}
