@@ -1494,7 +1494,7 @@ function postBingoToX() {
   const text =
     "#ドズル社推し活ビンゴ に挑戦しました！\n" +
     "あなたもぜひ挑戦してみてください！\n\n" +
-    "https://dzl-database.github.io/#bingo-maker" +
+    "https://dzl-database.github.io/#bingo-maker\n" +
     "#ドズル社データベース";
 
 
