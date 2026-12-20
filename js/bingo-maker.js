@@ -1,0 +1,1542 @@
+
+/* ========================================
+   ドズル社推し活ビンゴ
+======================================== */
+
+
+/* ========================================
+   ① 基本設定
+======================================== */
+
+const BINGO_CONFIG = {
+
+  // ======================================
+  // CSV設定
+  // ======================================
+
+  // ★ここにGoogleスプレッドシートのCSV URLを入力
+  csvURL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ7E34mSgZSspxL0vrWlAXO83MngYUCNnb4GIqoSEq9zgavqnmO8zScgGJZg7T944afw2BIviB07PwT/pub?gid=0&single=true&output=csv",
+
+
+  // ======================================
+  // 背景画像
+  // ======================================
+
+  backgroundImage: "images/bingo-bg.png",
+
+  canvasWidth: 1080,
+  canvasHeight: 1440,
+
+
+  // ======================================
+  // 抽選設定
+  // ======================================
+
+  totalQuestions: 24,
+
+  // ピックアップ対象のお題の割合
+  pickupRate: 0.70,
+
+
+  // 難易度の目標数
+  difficultyTargets: {
+    "かんたん": 8,
+    "ふつう": 8,
+    "むずかしい": 8
+  },
+
+
+  // 対象メンバー
+  members: [
+    "ドズル",
+    "ぼんじゅうる",
+    "おんりー",
+    "おらふくん",
+    "おおはらMEN",
+    "ネコおじ"
+  ],
+
+
+  // ======================================
+  // 画像内テキスト配置設定
+  //
+  // x,y,w,h はピクセル単位
+  // ======================================
+
+  positions: {
+
+    // 生成者名
+    name: {
+      x: 150,
+      y: 175,
+      w: 405,
+      h: 78,
+
+      fontSize: 34,
+      minFontSize: 20,
+
+      color: "#111111"
+    },
+
+
+    // ピックアップ名
+    pickup: {
+      x: 270,
+      y: 1330,
+      w: 270,
+      h: 60,
+
+      fontSize: 25,
+      minFontSize: 17,
+
+      color: "#111111"
+    },
+
+
+    // お題のマス
+    cells: {
+
+      // 左上のマスの位置
+      startX: 70,
+      startY: 320,
+
+      // 1マスの大きさ
+      width: 182,
+      height: 182,
+
+      // マス同士の間隔
+      gapX: 8,
+      gapY: 8,
+
+      // 文字の余白
+      padding: 13,
+
+      // 文字サイズ
+      fontSize: 25,
+      minFontSize: 15,
+
+      // 行間
+      lineHeight: 1.35,
+
+      color: "#111111"
+    }
+
+  },
+
+
+  // ======================================
+  // 選択済みマスの画像設定
+  // ======================================
+
+  selectedStyle: {
+
+    // 背景色
+    background: "rgba(217, 0, 0, 0.23)",
+
+    // チェックマーク
+    checkColor: "#d90000",
+
+    checkSize: 30,
+
+    // 右上からの距離
+    checkMargin: 12
+
+  }
+
+};
+
+
+
+/* ========================================
+   ② 内部データ
+======================================== */
+
+let bingoQuestions = [];
+
+let bingoSelected = [];
+
+let bingoImage = null;
+
+let bingoGenerated = false;
+
+let bingoGenerating = false;
+
+
+/* ========================================
+   ③ CSV読み込み
+======================================== */
+
+async function loadBingoCSV() {
+
+  const url = BINGO_CONFIG.csvURL;
+
+  if (
+    !url ||
+    url.includes("ここにCSVのURL")
+  ) {
+    throw new Error(
+      "CSVのURLが設定されていません。"
+    );
+  }
+
+
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error(
+      "CSVの読み込みに失敗しました。"
+    );
+  }
+
+
+  const text = await response.text();
+
+  const rows = parseBingoCSV(text);
+
+
+  if (rows.length < 2) {
+    throw new Error(
+      "CSVにお題が登録されていません。"
+    );
+  }
+
+
+  const headers = rows[0].map(header =>
+    header.trim().replace(/^\uFEFF/, "")
+  );
+
+
+  const indexes = {
+
+    question: headers.indexOf("お題"),
+
+    pickup: headers.indexOf("対象ピックアップ"),
+
+    member: headers.indexOf("メンバー"),
+
+    difficulty: headers.indexOf("難易度"),
+
+    duplicate: headers.indexOf("重複回避")
+
+  };
+
+
+  if (indexes.question === -1) {
+    throw new Error(
+      "CSVに「お題」列がありません。"
+    );
+  }
+
+
+  const questions = [];
+
+
+  rows.slice(1).forEach((row, index) => {
+
+    const question = (row[indexes.question] || "").trim();
+
+    if (!question) return;
+
+
+    const pickup =
+      indexes.pickup >= 0
+        ? (row[indexes.pickup] || "").trim()
+        : "";
+
+
+    const member =
+      indexes.member >= 0
+        ? (row[indexes.member] || "").trim()
+        : "";
+
+
+    const difficulty =
+      indexes.difficulty >= 0
+        ? (row[indexes.difficulty] || "").trim()
+        : "";
+
+
+    const duplicate =
+      indexes.duplicate >= 0
+        ? (row[indexes.duplicate] || "").trim()
+        : "";
+
+
+    questions.push({
+
+      id: index,
+
+      question,
+
+      // 複数カテゴリに対応
+      pickup: pickup
+        ? pickup.split(/[｜|]/).map(v => v.trim()).filter(Boolean)
+        : [],
+
+      member,
+
+      difficulty,
+
+      duplicate
+
+    });
+
+  });
+
+
+  return questions;
+
+}
+
+
+
+/* ========================================
+   ④ CSVパーサー
+======================================== */
+
+function parseBingoCSV(text) {
+
+  const rows = [];
+
+  let row = [];
+
+  let value = "";
+
+  let inQuotes = false;
+
+
+  for (let i = 0; i < text.length; i++) {
+
+    const char = text[i];
+
+    const next = text[i + 1];
+
+
+    if (char === '"') {
+
+      if (inQuotes && next === '"') {
+
+        value += '"';
+        i++;
+
+      } else {
+
+        inQuotes = !inQuotes;
+
+      }
+
+    }
+
+    else if (char === "," && !inQuotes) {
+
+      row.push(value);
+      value = "";
+
+    }
+
+    else if (
+      (char === "\n" || char === "\r") &&
+      !inQuotes
+    ) {
+
+      if (char === "\r" && next === "\n") {
+        i++;
+      }
+
+      row.push(value);
+
+      if (row.some(v => v.trim() !== "")) {
+        rows.push(row);
+      }
+
+      row = [];
+      value = "";
+
+    }
+
+    else {
+
+      value += char;
+
+    }
+
+  }
+
+
+  row.push(value);
+
+  if (row.some(v => v.trim() !== "")) {
+    rows.push(row);
+  }
+
+
+  return rows;
+
+}
+
+
+
+/* ========================================
+   ⑤ 抽選処理
+======================================== */
+
+function generateBingoQuestions(allQuestions, pickup) {
+
+  const TOTAL = BINGO_CONFIG.totalQuestions;
+
+
+  // 抽選済みお題
+  const selected = [];
+
+
+  // 使用済み重複番号
+  const usedDuplicate = new Set();
+
+
+  // 難易度別の抽選数
+  const difficultyCount = {
+
+    "かんたん": 0,
+    "ふつう": 0,
+    "むずかしい": 0
+
+  };
+
+
+  // メンバー別の抽選数
+  const memberCount = {};
+
+  BINGO_CONFIG.members.forEach(member => {
+    memberCount[member] = 0;
+  });
+
+
+  // ピックアップ対象とその他に分類
+  const isPickupQuestion = question => {
+
+    return question.pickup.includes(pickup);
+
+  };
+
+
+  let pickupPool = [];
+
+  let otherPool = [];
+
+
+  allQuestions.forEach(question => {
+
+    if (
+      pickup !== "なし" &&
+      isPickupQuestion(question)
+    ) {
+
+      pickupPool.push(question);
+
+    } else {
+
+      otherPool.push(question);
+
+    }
+
+  });
+
+
+  // なしの場合は完全ランダム
+  if (pickup === "なし") {
+
+    pickupPool = allQuestions.slice();
+    otherPool = [];
+
+  }
+
+
+  // ======================================
+  // 重複回避チェック
+  // ======================================
+
+  function canSelect(question) {
+
+    if (selected.some(q => q.id === question.id)) {
+      return false;
+    }
+
+
+    if (
+      question.duplicate &&
+      usedDuplicate.has(question.duplicate)
+    ) {
+      return false;
+    }
+
+
+    return true;
+
+  }
+
+
+
+  // ======================================
+  // お題を1つ選択
+  // ======================================
+
+  function selectOne(pool) {
+
+    const candidates = pool.filter(canSelect);
+
+    if (!candidates.length) return false;
+
+
+    // 難易度・メンバーの偏りを抑える
+    const weightedCandidates = candidates.map(question => {
+
+      let weight = 1;
+
+
+      // ----------------------------------
+      // 難易度バランス
+      // ----------------------------------
+
+      const difficulty = question.difficulty;
+
+      const target =
+        BINGO_CONFIG.difficultyTargets[difficulty] || 0;
+
+      const current =
+        difficultyCount[difficulty] || 0;
+
+
+      if (target > 0) {
+
+        weight *= Math.max(
+          0.15,
+          (target - current + 1) / target
+        );
+
+      }
+
+
+      // ----------------------------------
+      // メンバーバランス
+      // ----------------------------------
+
+      if (
+        question.member &&
+        BINGO_CONFIG.members.includes(question.member)
+      ) {
+
+        const count = memberCount[question.member] || 0;
+
+        weight *= 1 / (1 + count * 1.5);
+
+      }
+
+
+      return {
+
+        question,
+
+        weight
+
+      };
+
+    });
+
+
+    // 重み付き抽選
+    const totalWeight = weightedCandidates.reduce(
+      (sum, item) => sum + item.weight,
+      0
+    );
+
+
+    let random = Math.random() * totalWeight;
+
+    let chosen = weightedCandidates[0].question;
+
+
+    for (const item of weightedCandidates) {
+
+      random -= item.weight;
+
+      if (random <= 0) {
+
+        chosen = item.question;
+        break;
+
+      }
+
+    }
+
+
+    // 抽選確定
+    selected.push(chosen);
+
+
+    if (chosen.duplicate) {
+      usedDuplicate.add(chosen.duplicate);
+    }
+
+
+    if (chosen.difficulty in difficultyCount) {
+      difficultyCount[chosen.difficulty]++;
+    }
+
+
+    if (chosen.member in memberCount) {
+      memberCount[chosen.member]++;
+    }
+
+
+    return true;
+
+  }
+
+
+
+  // ======================================
+  // ピックアップの割合を調整
+  // ======================================
+
+  let pickupTarget = 0;
+
+
+  if (pickup === "なし") {
+
+    pickupTarget = TOTAL;
+
+  } else {
+
+    pickupTarget = Math.round(
+      TOTAL * BINGO_CONFIG.pickupRate
+    );
+
+  }
+
+
+  // ピックアップ対象を優先的に抽選
+  while (
+    selected.length < pickupTarget &&
+    selectOne(pickupPool)
+  ) {}
+
+
+  // その他のお題を抽選
+  while (
+    selected.length < TOTAL &&
+    selectOne(otherPool)
+  ) {}
+
+
+  // 片方の候補が不足した場合は全体から補充
+  while (
+    selected.length < TOTAL &&
+    selectOne(allQuestions)
+  ) {}
+
+
+  // 24個集まらなかった場合
+  if (selected.length < TOTAL) {
+
+    throw new Error(
+      "お題が24個ありません。CSVのお題を増やしてください。"
+    );
+
+  }
+
+
+  // 配置順もランダムにする
+  return shuffleArray(selected);
+
+}
+
+
+
+/* ========================================
+   ⑥ 配列シャッフル
+======================================== */
+
+function shuffleArray(array) {
+
+  const result = array.slice();
+
+
+  for (let i = result.length - 1; i > 0; i--) {
+
+    const j = Math.floor(Math.random() * (i + 1));
+
+    [result[i], result[j]] = [result[j], result[i]];
+
+  }
+
+
+  return result;
+
+}
+
+
+
+/* ========================================
+   ⑦ ビンゴ生成
+======================================== */
+
+async function createBingo() {
+
+  if (bingoGenerating) return;
+
+  bingoGenerating = true;
+
+
+  const generateBtn =
+    document.getElementById("bingoGenerateBtn");
+
+  const status =
+    document.getElementById("bingoStatus");
+
+
+  generateBtn.disabled = true;
+
+  status.textContent = "お題を読み込んでいます...";
+
+
+  try {
+
+    // CSV読み込み
+    const allQuestions = await loadBingoCSV();
+
+
+    // 選択ピックアップ
+    const pickup =
+      document.querySelector(
+        'input[name="bingoPickup"]:checked'
+      ).value;
+
+
+    // 抽選
+    bingoQuestions = generateBingoQuestions(
+      allQuestions,
+      pickup
+    );
+
+
+    // 初期状態
+    bingoSelected = new Array(25).fill(false);
+
+
+    // 中央はFREE扱い
+    bingoSelected[12] = true;
+
+
+    // 背景画像読み込み
+    await loadBingoBackground();
+
+
+    // フォント読み込み
+    await document.fonts.ready;
+
+
+    // カード描画
+    renderBingoCard();
+
+
+    // クリックボタン生成
+    createBingoClickGrid();
+
+
+    // ビンゴ数更新
+    updateBingoCount();
+
+
+    // 表示
+    document.getElementById("bingoResult").style.display = "block";
+
+
+    // ボタン表示変更
+    generateBtn.innerHTML =
+      '<span class="material-symbols-outlined">casino</span>もう一度生成';
+
+
+    status.textContent = "ビンゴカードを生成しました！";
+
+
+    bingoGenerated = true;
+
+
+  } catch (error) {
+
+    console.error(error);
+
+    status.textContent = error.message || "エラーが発生しました。";
+
+  } finally {
+
+    generateBtn.disabled = false;
+
+    bingoGenerating = false;
+
+  }
+
+}
+
+
+
+/* ========================================
+   ⑧ 背景画像読み込み
+======================================== */
+
+function loadBingoBackground() {
+
+  return new Promise((resolve, reject) => {
+
+    const img = new Image();
+
+
+    img.onload = () => {
+
+      bingoImage = img;
+
+      resolve();
+
+    };
+
+
+    img.onerror = () => {
+
+      reject(
+        new Error(
+          "背景画像が読み込めません。images/bingo-bg.png を確認してください。"
+        )
+      );
+
+    };
+
+
+    img.src = BINGO_CONFIG.backgroundImage;
+
+  });
+
+}
+
+
+
+/* ========================================
+   ⑨ Canvas描画
+======================================== */
+
+function renderBingoCard() {
+
+  const canvas =
+    document.getElementById("bingoCanvas");
+
+  const ctx = canvas.getContext("2d");
+
+
+  const width = BINGO_CONFIG.canvasWidth;
+
+  const height = BINGO_CONFIG.canvasHeight;
+
+
+  canvas.width = width;
+
+  canvas.height = height;
+
+
+  // 背景画像
+  ctx.drawImage(
+    bingoImage,
+    0,
+    0,
+    width,
+    height
+  );
+
+
+  // フォント
+  ctx.textAlign = "center";
+
+  ctx.textBaseline = "middle";
+
+  ctx.fillStyle = "#111";
+
+  ctx.font = "bold 30px 'LINE Seed JP', sans-serif";
+
+
+  // ======================================
+  // 生成者名
+  // ======================================
+
+  const name =
+    document.getElementById("bingoUserName").value.trim();
+
+
+  if (name) {
+
+    drawBingoText(
+      ctx,
+      name,
+      BINGO_CONFIG.positions.name
+    );
+
+  }
+
+
+  // ======================================
+  // ピックアップ名
+  // ======================================
+
+  const pickup =
+    document.querySelector(
+      'input[name="bingoPickup"]:checked'
+    ).value;
+
+
+  const pickupText =
+    pickup === "なし"
+      ? "完全ランダム"
+      : pickup;
+
+
+  drawBingoText(
+    ctx,
+    pickupText,
+    BINGO_CONFIG.positions.pickup
+  );
+
+
+  // ======================================
+  // お題
+  // ======================================
+
+  let questionIndex = 0;
+
+
+  for (let i = 0; i < 25; i++) {
+
+    // 中央は固定
+    if (i === 12) continue;
+
+
+    const question = bingoQuestions[questionIndex];
+
+    questionIndex++;
+
+
+    const row = Math.floor(i / 5);
+
+    const col = i % 5;
+
+
+    const config = BINGO_CONFIG.positions.cells;
+
+
+    const x =
+      config.startX +
+      col * (config.width + config.gapX);
+
+
+    const y =
+      config.startY +
+      row * (config.height + config.gapY);
+
+
+    // 選択済み背景
+    if (bingoSelected[i]) {
+
+      ctx.fillStyle =
+        BINGO_CONFIG.selectedStyle.background;
+
+      ctx.fillRect(
+        x,
+        y,
+        config.width,
+        config.height
+      );
+
+    }
+
+
+    // お題文字
+    drawBingoText(
+      ctx,
+      question.question,
+      {
+
+        x: x + config.padding,
+
+        y: y + config.padding,
+
+        w: config.width - config.padding * 2,
+
+        h: config.height - config.padding * 2,
+
+        fontSize: config.fontSize,
+
+        minFontSize: config.minFontSize,
+
+        color: config.color,
+
+        lineHeight: config.lineHeight
+
+      }
+
+    );
+
+
+    // チェックマーク
+    if (bingoSelected[i]) {
+
+      drawBingoCheck(ctx, x, y, config);
+
+    }
+
+  }
+
+}
+
+
+
+/* ========================================
+   ⑩ テキスト描画
+======================================== */
+
+function drawBingoText(ctx, text, config) {
+
+  const x = config.x;
+
+  const y = config.y;
+
+  const w = config.w;
+
+  const h = config.h;
+
+
+  let fontSize = config.fontSize || 25;
+
+  const minFontSize = config.minFontSize || 14;
+
+
+  const fontFamily =
+    "'LINE Seed JP', sans-serif";
+
+
+  let lines = [];
+
+
+  // ======================================
+  // 文字の折り返し
+  // ======================================
+
+  function wrapText(size) {
+
+    ctx.font = `bold ${size}px ${fontFamily}`;
+
+    const result = [];
+
+    let line = "";
+
+
+    for (const char of text) {
+
+      const testLine = line + char;
+
+      if (
+        line &&
+        ctx.measureText(testLine).width > w
+      ) {
+
+        result.push(line);
+
+        line = char;
+
+      } else {
+
+        line = testLine;
+
+      }
+
+    }
+
+
+    if (line) {
+      result.push(line);
+    }
+
+
+    return result;
+
+  }
+
+
+  // 収まるまで文字サイズを縮小
+  while (fontSize >= minFontSize) {
+
+    lines = wrapText(fontSize);
+
+
+    const lineHeight =
+      fontSize * (config.lineHeight || 1.35);
+
+
+    if (lines.length * lineHeight <= h) {
+      break;
+    }
+
+
+    fontSize--;
+
+  }
+
+
+  // 描画
+  ctx.font = `bold ${fontSize}px ${fontFamily}`;
+
+  ctx.fillStyle = config.color || "#111";
+
+  ctx.textAlign = "center";
+
+  ctx.textBaseline = "middle";
+
+
+  const lineHeight =
+    fontSize * (config.lineHeight || 1.35);
+
+
+  const totalHeight = lines.length * lineHeight;
+
+
+  const startY =
+    y + (h - totalHeight) / 2 + lineHeight / 2;
+
+
+  lines.forEach((line, index) => {
+
+    ctx.fillText(
+      line,
+      x + w / 2,
+      startY + index * lineHeight
+    );
+
+  });
+
+}
+
+
+
+/* ========================================
+   ⑪ チェックマーク描画
+======================================== */
+
+function drawBingoCheck(ctx, x, y, config) {
+
+  const style = BINGO_CONFIG.selectedStyle;
+
+
+  const size = style.checkSize;
+
+  const margin = style.checkMargin;
+
+
+  const centerX =
+    x + config.width - margin - size / 2;
+
+
+  const centerY =
+    y + margin + size / 2;
+
+
+  ctx.beginPath();
+
+  ctx.arc(
+    centerX,
+    centerY,
+    size / 2,
+    0,
+    Math.PI * 2
+  );
+
+
+  ctx.fillStyle = style.checkColor;
+
+  ctx.fill();
+
+
+  ctx.fillStyle = "#fff";
+
+  ctx.font = `bold ${size * 0.65}px Arial`;
+
+  ctx.textAlign = "center";
+
+  ctx.textBaseline = "middle";
+
+
+  ctx.fillText(
+    "✓",
+    centerX,
+    centerY
+  );
+
+}
+
+
+
+/* ========================================
+   ⑫ クリック用グリッド生成
+======================================== */
+
+function createBingoClickGrid() {
+
+  const grid =
+    document.getElementById("bingoClickGrid");
+
+
+  grid.innerHTML = "";
+
+
+  for (let i = 0; i < 25; i++) {
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+
+    button.className = "bingo-cell-button";
+
+
+    // 中央のFREEマス
+    if (i === 12) {
+
+      button.classList.add("free-cell");
+
+      button.setAttribute(
+        "aria-label",
+        "ドズル社を推している！"
+      );
+
+      grid.appendChild(button);
+
+      continue;
+
+    }
+
+
+    const questionIndex =
+      i < 12 ? i : i - 1;
+
+
+    const question =
+      bingoQuestions[questionIndex];
+
+
+    button.setAttribute(
+      "aria-label",
+      question.question
+    );
+
+
+    button.addEventListener("click", () => {
+
+      toggleBingoCell(i);
+
+    });
+
+
+    grid.appendChild(button);
+
+  }
+
+
+  updateBingoGrid();
+
+}
+
+
+
+/* ========================================
+   ⑬ マス選択切り替え
+======================================== */
+
+function toggleBingoCell(index) {
+
+  if (!bingoGenerated) return;
+
+  if (index === 12) return;
+
+
+  bingoSelected[index] = !bingoSelected[index];
+
+
+  updateBingoGrid();
+
+  updateBingoCount();
+
+  renderBingoCard();
+
+}
+
+
+
+/* ========================================
+   ⑭ グリッド表示更新
+======================================== */
+
+function updateBingoGrid() {
+
+  const buttons =
+    document.querySelectorAll(
+      "#bingoClickGrid .bingo-cell-button"
+    );
+
+
+  buttons.forEach((button, index) => {
+
+    if (bingoSelected[index]) {
+
+      button.classList.add("selected");
+
+    } else {
+
+      button.classList.remove("selected");
+
+    }
+
+  });
+
+}
+
+
+
+/* ========================================
+   ⑮ ビンゴ判定
+======================================== */
+
+function calculateBingoCount() {
+
+  const lines = [];
+
+
+  // 横5列
+  for (let row = 0; row < 5; row++) {
+
+    const line = [];
+
+    for (let col = 0; col < 5; col++) {
+
+      line.push(row * 5 + col);
+
+    }
+
+    lines.push(line);
+
+  }
+
+
+  // 縦5列
+  for (let col = 0; col < 5; col++) {
+
+    const line = [];
+
+    for (let row = 0; row < 5; row++) {
+
+      line.push(row * 5 + col);
+
+    }
+
+    lines.push(line);
+
+  }
+
+
+  // 斜め2列
+  lines.push([
+    0, 6, 12, 18, 24
+  ]);
+
+
+  lines.push([
+    4, 8, 12, 16, 20
+  ]);
+
+
+  // 達成ライン数
+  let count = 0;
+
+
+  lines.forEach(line => {
+
+    if (
+      line.every(index => bingoSelected[index])
+    ) {
+
+      count++;
+
+    }
+
+  });
+
+
+  return count;
+
+}
+
+
+
+/* ========================================
+   ⑯ ビンゴ数表示更新
+======================================== */
+
+function updateBingoCount() {
+
+  const count = calculateBingoCount();
+
+
+  document.getElementById(
+    "bingoCount"
+  ).textContent = count;
+
+
+  const message =
+    document.getElementById("bingoCountMessage");
+
+
+  if (count === 0) {
+
+    message.textContent =
+      "当てはまるお題を選んでみよう！";
+
+  }
+
+  else if (count < 3) {
+
+    message.textContent =
+      "いい感じ！どんどん選んでみよう！";
+
+  }
+
+  else if (count < 6) {
+
+    message.textContent =
+      "すごい！かなりの推し活上級者！";
+
+  }
+
+  else {
+
+    message.textContent =
+      "すごい！！ドズル社愛があふれている！";
+
+  }
+
+
+  // ダウンロードボタンの切り替え
+  const downloadText =
+    document.getElementById("bingoDownloadText");
+
+
+  const hasSelection =
+    bingoSelected.some(
+      (value, index) => index !== 12 && value
+    );
+
+
+  if (hasSelection) {
+
+    downloadText.textContent =
+      "印をつけたカードをダウンロード";
+
+  } else {
+
+    downloadText.textContent =
+      "ビンゴカードをダウンロード";
+
+  }
+
+}
+
+
+
+/* ========================================
+   ⑰ 画像ダウンロード
+======================================== */
+
+function downloadBingoCard() {
+
+  const canvas =
+    document.getElementById("bingoCanvas");
+
+
+  const name =
+    document.getElementById("bingoUserName").value.trim();
+
+
+  const filename =
+    name
+      ? `ドズル社推し活ビンゴ_${name}.png`
+      : "ドズル社推し活ビンゴ.png";
+
+
+  const link = document.createElement("a");
+
+  link.download = filename;
+
+  link.href = canvas.toDataURL("image/png");
+
+  link.click();
+
+}
+
+
+
+/* ========================================
+   ⑱ X投稿
+======================================== */
+
+function postBingoToX() {
+
+  const text =
+    "ドズル社推し活ビンゴに挑戦しました！\n\n" +
+    "あなたもぜひ挑戦してみてください！\n\n" +
+    "#ドズル社推し活ビンゴ\n" +
+    "#ドズル社";
+
+
+  const url =
+    "https://twitter.com/intent/tweet?text=" +
+    encodeURIComponent(text);
+
+
+  window.open(
+    url,
+    "_blank",
+    "noopener,noreferrer"
+  );
+
+}
+
+
+
+/* ========================================
+   ⑲ イベント登録
+======================================== */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+
+  // ビンゴ生成
+  document
+    .getElementById("bingoGenerateBtn")
+    .addEventListener("click", createBingo);
+
+
+  // 画像ダウンロード
+  document
+    .getElementById("bingoDownloadBtn")
+    .addEventListener("click", downloadBingoCard);
+
+
+  // X投稿
+  document
+    .getElementById("bingoXBtn")
+    .addEventListener("click", postBingoToX);
+
+
+});
+

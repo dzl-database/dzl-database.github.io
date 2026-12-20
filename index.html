@@ -1315,13 +1315,226 @@
       <h2>ドズル社推し活ビンゴ</h2>
     </div>
 
-    <div class="tool-coming-soon">
-      <span class="material-symbols-outlined">construction</span>
-      <h3>現在、作成中です</h3>
+    <div class="tool-detail-notice">
+      <span class="material-symbols-outlined">info</span>
       <p>
-        ドズル社推し活ビンゴは、現在準備を進めています。<br>
-        公開まで、もうしばらくお待ちください！
+        自分だけのドズル社推し活ビンゴを作成しよう！<br>
+        当てはまるお題を選択すると、ビンゴの達成数が自動で判定されます。
       </p>
+    </div>
+
+
+    <!-- =========================
+        ① ビンゴ生成設定
+    ========================== -->
+    <div class="bingo-settings">
+
+      <!-- 生成者名 -->
+      <div class="bingo-setting-card">
+
+        <label for="bingoUserName">
+          ① ビンゴ生成者名
+        </label>
+
+        <input
+          type="text"
+          id="bingoUserName"
+          placeholder="名前を入力してください"
+          maxlength="20"
+        >
+
+        <p class="bingo-help">
+          ビンゴカードの上部に表示されます。
+        </p>
+
+      </div>
+
+
+      <!-- ピックアップ -->
+      <div class="bingo-setting-card">
+
+        <label>
+          ② ピックアップ
+        </label>
+
+        <p class="bingo-setting-description">
+          自分の応援スタイルに合わせて選ぼう！
+        </p>
+
+        <div class="bingo-pickup-options">
+
+          <label>
+            <input
+              type="radio"
+              name="bingoPickup"
+              value="なし"
+              checked
+            >
+            <span>完全ランダム</span>
+          </label>
+
+          <label>
+            <input
+              type="radio"
+              name="bingoPickup"
+              value="動画・配信"
+            >
+            <span>動画・配信</span>
+          </label>
+
+          <label>
+            <input
+              type="radio"
+              name="bingoPickup"
+              value="グッズ"
+            >
+            <span>グッズ</span>
+          </label>
+
+          <label>
+            <input
+              type="radio"
+              name="bingoPickup"
+              value="イベント・コラボ"
+            >
+            <span>イベント・コラボ</span>
+          </label>
+
+          <label>
+            <input
+              type="radio"
+              name="bingoPickup"
+              value="応援・SNS"
+            >
+            <span>応援・SNS</span>
+          </label>
+
+        </div>
+
+      </div>
+
+
+      <!-- 生成ボタン -->
+      <button
+        type="button"
+        id="bingoGenerateBtn"
+        class="bingo-generate-btn"
+      >
+        <span class="material-symbols-outlined">casino</span>
+        ビンゴ生成
+      </button>
+
+      <p
+        id="bingoStatus"
+        class="bingo-status"
+        aria-live="polite"
+      ></p>
+
+    </div>
+
+
+    <!-- =========================
+        ② ビンゴカード
+    ========================== -->
+    <div
+      id="bingoResult"
+      class="bingo-result"
+      style="display:none;"
+    >
+
+      <div class="bingo-result-heading">
+
+        <h3>ビンゴカード</h3>
+
+        <p>
+          当てはまるお題を選択しよう！
+        </p>
+
+      </div>
+
+
+      <!-- ビンゴ達成数 -->
+      <div class="bingo-count-card">
+
+        <span class="bingo-count-label">
+          ビンゴ達成
+        </span>
+
+        <div class="bingo-count-number">
+          <span id="bingoCount">0</span>
+          <span>ビンゴ</span>
+        </div>
+
+        <p id="bingoCountMessage">
+          当てはまるお題を選んでみよう！
+        </p>
+
+      </div>
+
+
+      <!-- =========================
+          カードプレビュー
+      ========================== -->
+      <div class="bingo-preview-wrapper">
+
+        <div
+          id="bingoPreview"
+          class="bingo-preview"
+        >
+
+          <canvas
+            id="bingoCanvas"
+            width="1080"
+            height="1440"
+          ></canvas>
+
+          <!-- クリック操作用の透明グリッド -->
+          <div
+            id="bingoClickGrid"
+            class="bingo-click-grid"
+          ></div>
+
+        </div>
+
+      </div>
+
+
+      <p class="bingo-preview-help">
+        マスをクリックすると、達成・未達成を切り替えられます。
+      </p>
+
+
+      <!-- =========================
+          ダウンロード
+      ========================== -->
+      <div class="bingo-download-area">
+
+        <button
+          type="button"
+          id="bingoDownloadBtn"
+          class="bingo-download-btn"
+        >
+          <span class="material-symbols-outlined">download</span>
+          <span id="bingoDownloadText">
+            ビンゴカードをダウンロード
+          </span>
+        </button>
+
+        <button
+          type="button"
+          id="bingoXBtn"
+          class="bingo-x-btn"
+        >
+          <span class="material-symbols-outlined">open_in_new</span>
+          Xでポスト
+        </button>
+
+        <p>
+          ※Xで共有する場合は、先にカード画像をダウンロードしてから投稿画面を開いてください。
+        </p>
+
+      </div>
+
     </div>
 
   </div>
@@ -1920,6 +2133,7 @@ Googleポリシーと規約
 <script src="js/goods.js"></script>
 <script src="js/countdown.js"></script>
 <script src="js/free-store.js"></script>
+<script src="js/bingo-maker.js"></script>
 
 </main>
 </div>
