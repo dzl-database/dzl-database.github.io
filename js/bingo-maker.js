@@ -1492,10 +1492,10 @@ function downloadBingoCard() {
 function postBingoToX() {
 
   const text =
-    "ドズル社推し活ビンゴに挑戦しました！\n\n" +
+    "#ドズル社推し活ビンゴ に挑戦しました！\n" +
     "あなたもぜひ挑戦してみてください！\n\n" +
-    "#ドズル社推し活ビンゴ\n" +
-    "#ドズル社";
+    "https://dzl-database.github.io/#bingo-maker" +
+    "#ドズル社データベース";
 
 
   const url =
