@@ -1152,7 +1152,7 @@ fontSize--;
 // 描画
 // ======================================
 
-ctx.font = bold ${fontSize}px ${fontFamily};
+ctx.font = `bold ${fontSize}px ${fontFamily}`;
 
 ctx.fillStyle = config.color || "#111";
 
