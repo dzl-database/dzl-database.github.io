@@ -996,52 +996,108 @@ function renderBingoCard() {
 
 
 /* ========================================
-   ⑩ テキスト描画
+⑩ テキスト描画
 ======================================== */
 
 function drawBingoText(ctx, text, config) {
 
-  const x = config.x;
+const x = config.x;
+const y = config.y;
+const w = config.w;
+const h = config.h;
 
-  const y = config.y;
+let fontSize = config.fontSize || 25;
 
-  const w = config.w;
+const minFontSize = config.minFontSize || 14;
 
-  const h = config.h;
+const fontFamily =
+"'LINE Seed JP', sans-serif";
 
+// ======================================
+// 文字列を単語単位に分割
+// ======================================
 
-  let fontSize = config.fontSize || 25;
+function tokenizeText(text) {
 
-  const minFontSize = config.minFontSize || 14;
+// 日本語の単語区切りに対応
+if (typeof Intl.Segmenter !== "undefined") {
 
+  const segmenter = new Intl.Segmenter(
+    "ja",
+    { granularity: "word" }
+  );
 
-  const fontFamily =
-    "'LINE Seed JP', sans-serif";
+  return Array.from(
+    segmenter.segment(text),
+    item => item.segment
+  );
 
-
-  let lines = [];
-
-
-  // ======================================
-  // 文字の折り返し
-  // ======================================
-
-  function wrapText(size) {
-
-    ctx.font = `bold ${size}px ${fontFamily}`;
-
-    const result = [];
-
-    let line = "";
+}
 
 
-    for (const char of text) {
+// Segmenter非対応ブラウザ用
+// 英数字の連続を1つのまとまりとして扱う
 
-      const testLine = line + char;
+return text.match(
+  /[A-Za-z0-9]+(?:[._-][A-Za-z0-9]+)*|\s+|./gu
+) || [];
+
+}
+
+// ======================================
+// 単語単位で折り返す
+// ======================================
+
+function wrapText(size) {
+
+ctx.font = `bold ${size}px ${fontFamily}`;
+
+const tokens = tokenizeText(text);
+
+const result = [];
+
+let line = "";
+
+
+tokens.forEach(token => {
+
+  const testLine = line + token;
+
+  // 現在の行に追加しても収まる場合
+  if (
+    !line ||
+    ctx.measureText(testLine).width <= w
+  ) {
+
+    line = testLine;
+
+    return;
+
+  }
+
+
+  // 収まらない場合は次の行へ
+  result.push(line.trimEnd());
+
+  line = token.trimStart();
+
+
+  // 単語自体が幅を超える場合
+  // 文字単位で分割する
+  if (ctx.measureText(line).width > w) {
+
+    const chars = Array.from(line);
+
+    line = "";
+
+
+    chars.forEach(char => {
+
+      const testChar = line + char;
 
       if (
         line &&
-        ctx.measureText(testLine).width > w
+        ctx.measureText(testChar).width > w
       ) {
 
         result.push(line);
@@ -1050,73 +1106,78 @@ function drawBingoText(ctx, text, config) {
 
       } else {
 
-        line = testLine;
+        line = testChar;
 
       }
 
-    }
-
-
-    if (line) {
-      result.push(line);
-    }
-
-
-    return result;
+    });
 
   }
 
-
-  // 収まるまで文字サイズを縮小
-  while (fontSize >= minFontSize) {
-
-    lines = wrapText(fontSize);
+});
 
 
-    const lineHeight =
-      fontSize * (config.lineHeight || 1.35);
+if (line) {
+  result.push(line.trimEnd());
+}
 
 
-    if (lines.length * lineHeight <= h) {
-      break;
-    }
+return result;
+
+}
+
+// ======================================
+// 収まるまで文字サイズを縮小
+// ======================================
+
+let lines = [];
+
+while (fontSize >= minFontSize) {
+
+lines = wrapText(fontSize);
+
+const lineHeight =
+  fontSize * (config.lineHeight || 1.35);
 
 
-    fontSize--;
+if (lines.length * lineHeight <= h) {
+  break;
+}
 
-  }
+fontSize--;
 
+}
 
-  // 描画
-  ctx.font = `bold ${fontSize}px ${fontFamily}`;
+// ======================================
+// 描画
+// ======================================
 
-  ctx.fillStyle = config.color || "#111";
+ctx.font = bold ${fontSize}px ${fontFamily};
 
-  ctx.textAlign = "center";
+ctx.fillStyle = config.color || "#111";
 
-  ctx.textBaseline = "middle";
+ctx.textAlign = "center";
 
+ctx.textBaseline = "middle";
 
-  const lineHeight =
-    fontSize * (config.lineHeight || 1.35);
+const lineHeight =
+fontSize * (config.lineHeight || 1.35);
 
+const totalHeight =
+lines.length * lineHeight;
 
-  const totalHeight = lines.length * lineHeight;
+const startY =
+y + (h - totalHeight) / 2 + lineHeight / 2;
 
+lines.forEach((line, index) => {
 
-  const startY =
-    y + (h - totalHeight) / 2 + lineHeight / 2;
+ctx.fillText(
+  line,
+  x + w / 2,
+  startY + index * lineHeight
+);
 
-
-  lines.forEach((line, index) => {
-
-    ctx.fillText(
-      line,
-      x + w / 2,
-      startY + index * lineHeight
-    );
-
-  });
+});
 
 }
 
@@ -1407,21 +1468,21 @@ function updateBingoCount() {
   else if (count < 3) {
 
     message.textContent =
-      "いい感じ！どんどん選んでみよう！";
+      "ビンゴ達成！他のマスもチェックしてみよう！";
 
   }
 
   else if (count < 6) {
 
     message.textContent =
-      "すごい！かなりの推し活上級者！";
+      "どんどん埋まってきた！埋め終わったら画像を保存しよう！";
 
   }
 
   else {
 
     message.textContent =
-      "すごい！！ドズル社愛があふれている！";
+      "かなりのビンゴ数！Xで結果をシェアしてみよう！";
 
   }
 
@@ -1486,28 +1547,78 @@ function downloadBingoCard() {
 
 
 /* ========================================
-   ⑱ X投稿
+⑱ X投稿
 ======================================== */
 
 function postBingoToX() {
 
-  const text =
-    "#ドズル社推し活ビンゴ に挑戦しました！\n" +
-    "あなたもぜひ挑戦してみてください！\n\n" +
-    "https://dzl-database.github.io/#bingo-maker\n" +
-    "#ドズル社データベース";
+// ビンゴ達成数
+const count = calculateBingoCount();
 
+// 中央のFREEマス以外に選択済みのお題があるか
+const hasSelection =
+bingoSelected.some(
+(value, index) => index !== 12 && value
+);
 
-  const url =
-    "https://twitter.com/intent/tweet?text=" +
-    encodeURIComponent(text);
+// 投稿文
+let text = "";
 
+// ======================================
+// ① お題を一つも選択していない場合
+// ======================================
 
-  window.open(
-    url,
-    "_blank",
-    "noopener,noreferrer"
-  );
+if (!hasSelection) {
+
+text =
+  "#ドズル社推し活ビンゴ を生成しました！\n" +
+  "このお題に一緒に挑戦してみませんか？\n\n" +
+  "https://dzl-database.github.io/#bingo-maker\n" +
+  "#ドズル社データベース";
+
+}
+
+// ======================================
+// ② お題を選択したがビンゴしていない場合
+// ======================================
+
+else if (count === 0) {
+
+text =
+  "#ドズル社推し活ビンゴ に挑戦しました！\n" +
+  "あなたもぜひ挑戦してみてください！\n\n" +
+  "https://dzl-database.github.io/#bingo-maker\n" +
+  "#ドズル社データベース";
+
+}
+
+// ======================================
+// ③ 1ライン以上達成した場合
+// ======================================
+
+else {
+
+text =
+  "#ドズル社推し活ビンゴ に挑戦しました！\n" +
+  count + "ラインのビンゴを達成！\n\n" +
+  "https://dzl-database.github.io/#bingo-maker\n" +
+  "#ドズル社データベース";
+
+}
+
+// ======================================
+// X投稿画面を開く
+// ======================================
+
+const url =
+"https://twitter.com/intent/tweet?text=" +
+encodeURIComponent(text);
+
+window.open(
+url,
+"_blank",
+"noopener,noreferrer"
+);
 
 }
 
