@@ -7784,3 +7784,873 @@ padding: 12px 16px;
   }
 
 }
+
+
+/* ========================================
+   ドズル社推し活ビンゴ
+   新レイアウト・モーダル
+======================================== */
+
+
+/* ========================================
+   ① メインレイアウト
+======================================== */
+
+.bingo-main-layout {
+
+  display: grid;
+
+  grid-template-columns:
+    minmax(280px, 0.85fr)
+    minmax(0, 1.15fr);
+
+  gap: 28px;
+
+  align-items: start;
+
+  margin-top: 24px;
+
+}
+
+
+/* 生成設定 */
+
+.bingo-settings {
+
+  margin-top: 0;
+
+  min-width: 0;
+
+}
+
+
+/* 結果エリア */
+
+.bingo-result {
+
+  display: none;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  min-width: 0;
+
+  margin-top: 0;
+
+  padding: 22px;
+
+  background: #fff;
+
+  border: 1px solid var(--bingo-border);
+
+  border-radius: 16px;
+
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+
+}
+
+
+.bingo-result.is-visible {
+
+  display: flex;
+
+}
+
+
+/* ========================================
+   ② カードプレビュー
+======================================== */
+
+.bingo-result-heading {
+
+  margin-bottom: 12px;
+
+}
+
+
+.bingo-result-heading h3 {
+
+  margin: 0 0 6px;
+
+}
+
+
+.bingo-result-heading p {
+
+  margin: 0;
+
+}
+
+
+/* 簡易ビンゴ数 */
+
+.bingo-count-compact {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 6px;
+
+  margin-bottom: 14px;
+
+  color: var(--bingo-red);
+
+  font-size: 15px;
+
+  font-weight: bold;
+
+}
+
+
+#bingoCountCompact {
+
+  font-size: 23px;
+
+  font-weight: 900;
+
+}
+
+
+/* プレビューを押せるようにする */
+
+.bingo-preview-open {
+
+  position: relative;
+
+  display: block;
+
+  width: min(100%, 42svh, 420px);
+
+  aspect-ratio: 3 / 4;
+
+  padding: 0;
+
+  overflow: hidden;
+
+  background: #f5f5f5;
+
+  border: none;
+
+  border-radius: 10px;
+
+  cursor: pointer;
+
+}
+
+
+.bingo-preview {
+
+  width: 100%;
+
+  height: 100%;
+
+  overflow: hidden;
+
+  background: #fff;
+
+}
+
+
+#bingoCanvas {
+
+  display: block;
+
+  width: 100%;
+
+  height: 100%;
+
+  object-fit: contain;
+
+}
+
+
+/* プレビュー上の案内 */
+
+.bingo-preview-overlay {
+
+  position: absolute;
+
+  inset: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 8px;
+
+  color: #fff;
+
+  background: rgba(0, 0, 0, 0.48);
+
+  font-size: 14px;
+
+  font-weight: bold;
+
+  opacity: 0;
+
+  transition: opacity 0.2s;
+
+}
+
+
+.bingo-preview-overlay .material-symbols-outlined {
+
+  font-size: 34px;
+
+}
+
+
+.bingo-preview-open:hover .bingo-preview-overlay {
+
+  opacity: 1;
+
+}
+
+
+/* ========================================
+   ③ 保存・共有ボタン
+======================================== */
+
+.bingo-download-area {
+
+  width: 100%;
+
+  max-width: 420px;
+
+  margin-top: 18px;
+
+}
+
+
+.bingo-download-btn,
+.bingo-x-btn {
+
+  width: 100%;
+
+}
+
+
+/* ========================================
+   ④ モーダル
+======================================== */
+
+.bingo-modal {
+
+  position: fixed;
+
+  inset: 0;
+
+  z-index: 9999;
+
+  display: none;
+
+  align-items: center;
+
+  justify-content: center;
+
+  padding: 16px;
+
+  box-sizing: border-box;
+
+  background: rgba(0, 0, 0, 0.78);
+
+  backdrop-filter: blur(5px);
+
+  -webkit-backdrop-filter: blur(5px);
+
+}
+
+
+.bingo-modal.is-open {
+
+  display: flex;
+
+  animation: bingoModalFadeIn 0.22s ease;
+
+}
+
+
+@keyframes bingoModalFadeIn {
+
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+
+}
+
+
+/* モーダル本体 */
+
+.bingo-modal-content {
+
+  position: relative;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  width: 100%;
+
+  max-height: 100%;
+
+  padding: 10px 0;
+
+  box-sizing: border-box;
+
+}
+
+
+/* 閉じるボタン */
+
+.bingo-modal-close {
+
+  position: absolute;
+
+  top: 0;
+
+  right: 0;
+
+  z-index: 10;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  width: 42px;
+
+  height: 42px;
+
+  color: #fff;
+
+  background: rgba(255, 255, 255, 0.15);
+
+  border: 1px solid rgba(255, 255, 255, 0.25);
+
+  border-radius: 50%;
+
+  cursor: pointer;
+
+  transition: 0.2s;
+
+}
+
+
+.bingo-modal-close:hover {
+
+  background: rgba(255, 255, 255, 0.3);
+
+  transform: rotate(90deg);
+
+}
+
+
+/* ========================================
+   ⑤ モーダル上部
+======================================== */
+
+.bingo-modal-heading {
+
+  width: 100%;
+
+  margin-bottom: 12px;
+
+  padding: 0 50px;
+
+  box-sizing: border-box;
+
+  color: #fff;
+
+  text-align: center;
+
+}
+
+
+.bingo-modal-count-label {
+
+  display: block;
+
+  color: rgba(255, 255, 255, 0.7);
+
+  font-size: 10px;
+
+  font-weight: bold;
+
+  letter-spacing: 3px;
+
+}
+
+
+.bingo-modal-count-number {
+
+  margin: 2px 0;
+
+  color: #fff;
+
+  font-size: 16px;
+
+  font-weight: bold;
+
+}
+
+
+.bingo-modal-count-number #bingoCount {
+
+  display: inline-block;
+
+  color: #ffdf68;
+
+  font-size: clamp(32px, 5vh, 48px);
+
+  font-weight: 900;
+
+  line-height: 1;
+
+}
+
+
+.bingo-modal-heading p {
+
+  margin: 5px 0 0;
+
+  color: rgba(255, 255, 255, 0.9);
+
+  font-size: 13px;
+
+}
+
+
+/* ========================================
+   ⑥ モーダル内カード
+======================================== */
+
+.bingo-modal-card-area {
+
+  position: relative;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  max-width: 100%;
+
+}
+
+
+.bingo-modal-card {
+
+  position: relative;
+
+  width: min(54svh, calc(100vw - 32px));
+
+  aspect-ratio: 3 / 4;
+
+  overflow: hidden;
+
+  background: #fff;
+
+  border-radius: 8px;
+
+  box-shadow: 0 8px 35px rgba(0, 0, 0, 0.35);
+
+}
+
+
+#bingoModalCanvas {
+
+  display: block;
+
+  width: 100%;
+
+  height: 100%;
+
+}
+
+
+/* クリックグリッド */
+
+.bingo-click-grid {
+
+  position: absolute;
+
+  left: 6.39%;
+
+  top: 22.15%;
+
+  width: 87.22%;
+
+  height: 65.28%;
+
+  display: grid;
+
+  grid-template-columns: repeat(5, 1fr);
+
+  grid-template-rows: repeat(5, 1fr);
+
+  gap: 0.65%;
+
+}
+
+
+.bingo-cell-button {
+
+  padding: 3px;
+
+  border-radius: 5px;
+
+}
+
+
+.bingo-cell-button.selected::after {
+
+  width: clamp(15px, 3.5vw, 24px);
+
+  height: clamp(15px, 3.5vw, 24px);
+
+  font-size: clamp(10px, 2vw, 16px);
+
+}
+
+
+/* モーダル下部の説明 */
+
+.bingo-modal-help {
+
+  margin: 10px 0 0;
+
+  color: rgba(255, 255, 255, 0.7);
+
+  font-size: 11px;
+
+  text-align: center;
+
+}
+
+
+/* モーダル表示中の背景スクロール禁止 */
+
+body.bingo-modal-open {
+
+  overflow: hidden;
+
+}
+
+
+/* ========================================
+   ⑦ ビンゴ達成演出
+======================================== */
+
+.bingo-achievement {
+
+  position: absolute;
+
+  inset: 0;
+
+  z-index: 20;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  overflow: hidden;
+
+  pointer-events: none;
+
+  opacity: 0;
+
+}
+
+
+.bingo-achievement.show {
+
+  animation: bingoAchievementFade 1.9s ease forwards;
+
+}
+
+
+.bingo-achievement-inner {
+
+  position: relative;
+
+  padding: 22px 35px;
+
+  color: #fff;
+
+  background: rgba(217, 0, 0, 0.94);
+
+  border: 2px solid #fff;
+
+  border-radius: 14px;
+
+  box-shadow:
+    0 0 0 5px rgba(217, 0, 0, 0.25),
+    0 8px 30px rgba(0, 0, 0, 0.35);
+
+  text-align: center;
+
+  transform: scale(0.4) rotate(-8deg);
+
+}
+
+
+.bingo-achievement.show .bingo-achievement-inner {
+
+  animation: bingoAchievementPop 1.9s ease forwards;
+
+}
+
+
+.bingo-achievement-sub {
+
+  margin-bottom: 5px;
+
+  font-size: 10px;
+
+  font-weight: bold;
+
+  letter-spacing: 2px;
+
+}
+
+
+.bingo-achievement-main {
+
+  font-size: clamp(24px, 4vw, 40px);
+
+  font-weight: 900;
+
+  white-space: nowrap;
+
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.15);
+
+}
+
+
+/* 通常時のアニメーション */
+
+@keyframes bingoAchievementPop {
+
+  0% {
+    transform: scale(0.4) rotate(-8deg);
+  }
+
+  18% {
+    transform: scale(1.12) rotate(3deg);
+  }
+
+  28% {
+    transform: scale(1) rotate(0);
+  }
+
+  75% {
+    transform: scale(1) rotate(0);
+  }
+
+  100% {
+    transform: scale(0.9) rotate(0);
+  }
+
+}
+
+
+@keyframes bingoAchievementFade {
+
+  0% {
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  75% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+
+}
+
+
+/* ========================================
+   ⑧ 12ビンゴ達成時の特別演出
+======================================== */
+
+.bingo-achievement.perfect .bingo-achievement-inner {
+
+  color: #5b3500;
+
+  background: linear-gradient(
+    135deg,
+    #fff4b0,
+    #ffd34f,
+    #fff0a0
+  );
+
+  border: 3px solid #fff;
+
+  box-shadow:
+    0 0 0 6px rgba(255, 211, 79, 0.35),
+    0 0 35px rgba(255, 220, 100, 0.8);
+
+}
+
+
+.bingo-achievement.perfect .bingo-achievement-sub {
+
+  color: #a45b00;
+
+  font-size: 13px;
+
+  letter-spacing: 4px;
+
+}
+
+
+.bingo-achievement-message {
+
+  margin-top: 6px;
+
+  font-size: 12px;
+
+  font-weight: bold;
+
+}
+
+
+/* ========================================
+   ⑨ スマートフォン
+======================================== */
+
+@media (max-width: 700px) {
+
+  .bingo-main-layout {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 28px;
+
+  }
+
+
+  .bingo-settings {
+
+    width: 100%;
+
+  }
+
+
+  .bingo-result {
+
+    width: 100%;
+
+    box-sizing: border-box;
+
+    padding: 16px;
+
+  }
+
+
+  .bingo-preview-open {
+
+    width: min(100%, 48svh, 420px);
+
+  }
+
+
+  .bingo-preview-overlay {
+
+    opacity: 1;
+
+    background: rgba(0, 0, 0, 0.25);
+
+  }
+
+
+  .bingo-modal {
+
+    padding: 10px;
+
+  }
+
+
+  .bingo-modal-heading {
+
+    margin-bottom: 8px;
+
+  }
+
+
+  .bingo-modal-card {
+
+    width: min(54svh, calc(100vw - 20px));
+
+  }
+
+
+  .bingo-achievement-inner {
+
+    padding: 16px 20px;
+
+  }
+
+
+  .bingo-achievement-main {
+
+    font-size: clamp(22px, 6vw, 34px);
+
+  }
+
+}
+
+
+/* ========================================
+   ⑩ 画面の高さが小さい場合
+======================================== */
+
+@media (max-height: 650px) {
+
+  .bingo-modal-heading {
+
+    margin-bottom: 5px;
+
+  }
+
+
+  .bingo-modal-count-number #bingoCount {
+
+    font-size: 28px;
+
+  }
+
+
+  .bingo-modal-help {
+
+    margin-top: 5px;
+
+  }
+
+}

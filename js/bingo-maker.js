@@ -747,8 +747,10 @@ async function createBingo() {
     updateBingoCount();
 
 
-    // 表示
-    document.getElementById("bingoResult").style.display = "block";
+    // ビンゴ結果を表示
+    document
+      .getElementById("bingoResult")
+      .classList.add("is-visible");
 
 
     // ボタン表示変更
@@ -825,171 +827,184 @@ function loadBingoBackground() {
 
 function renderBingoCard() {
 
-  const canvas =
-    document.getElementById("bingoCanvas");
-
-  const ctx = canvas.getContext("2d");
-
-
-  const width = BINGO_CONFIG.canvasWidth;
-
-  const height = BINGO_CONFIG.canvasHeight;
+  const canvasIds = [
+    "bingoCanvas",
+    "bingoModalCanvas"
+  ];
 
 
-  canvas.width = width;
+  canvasIds.forEach(canvasId => {
 
-  canvas.height = height;
+    const canvas =
+      document.getElementById(canvasId);
 
-
-  // 背景画像
-  ctx.drawImage(
-    bingoImage,
-    0,
-    0,
-    width,
-    height
-  );
+    if (!canvas) return;
 
 
-  // フォント
-  ctx.textAlign = "center";
-
-  ctx.textBaseline = "middle";
-
-  ctx.fillStyle = "#111";
-
-  ctx.font = "bold 30px 'LINE Seed JP', sans-serif";
+    const ctx = canvas.getContext("2d");
 
 
-  // ======================================
-  // 生成者名
-  // ======================================
+    const width = BINGO_CONFIG.canvasWidth;
 
-  const name =
-    document.getElementById("bingoUserName").value.trim();
+    const height = BINGO_CONFIG.canvasHeight;
 
 
-  if (name) {
+    canvas.width = width;
 
-    drawBingoText(
-      ctx,
-      name,
-      BINGO_CONFIG.positions.name
+    canvas.height = height;
+
+
+    // 背景画像
+    ctx.drawImage(
+      bingoImage,
+      0,
+      0,
+      width,
+      height
     );
 
-  }
+
+    // フォント
+    ctx.textAlign = "center";
+
+    ctx.textBaseline = "middle";
+
+    ctx.fillStyle = "#111";
+
+    ctx.font = "bold 30px 'LINE Seed JP', sans-serif";
 
 
-  // ======================================
-  // ピックアップ名
-  // ======================================
+    // ======================================
+    // 生成者名
+    // ======================================
 
-  const pickup =
-    document.querySelector(
-      'input[name="bingoPickup"]:checked'
-    ).value;
+    const name =
+      document.getElementById("bingoUserName").value.trim();
 
 
-  const pickupText =
-    pickup === "なし"
-      ? "完全ランダム"
-      : pickup;
+    if (name) {
 
-
-  drawBingoText(
-    ctx,
-    pickupText,
-    BINGO_CONFIG.positions.pickup
-  );
-
-
-  // ======================================
-  // お題
-  // ======================================
-
-  let questionIndex = 0;
-
-
-  for (let i = 0; i < 25; i++) {
-
-    // 中央は固定
-    if (i === 12) continue;
-
-
-    const question = bingoQuestions[questionIndex];
-
-    questionIndex++;
-
-
-    const row = Math.floor(i / 5);
-
-    const col = i % 5;
-
-
-    const config = BINGO_CONFIG.positions.cells;
-
-
-    const x =
-      config.startX +
-      col * (config.width + config.gapX);
-
-
-    const y =
-      config.startY +
-      row * (config.height + config.gapY);
-
-
-    // 選択済み背景
-    if (bingoSelected[i]) {
-
-      ctx.fillStyle =
-        BINGO_CONFIG.selectedStyle.background;
-
-      ctx.fillRect(
-        x,
-        y,
-        config.width,
-        config.height
+      drawBingoText(
+        ctx,
+        name,
+        BINGO_CONFIG.positions.name
       );
 
     }
 
 
-    // お題文字
+    // ======================================
+    // ピックアップ名
+    // ======================================
+
+    const pickup =
+      document.querySelector(
+        'input[name="bingoPickup"]:checked'
+      ).value;
+
+
+    const pickupText =
+      pickup === "なし"
+        ? "完全ランダム"
+        : pickup;
+
+
     drawBingoText(
       ctx,
-      question.question,
-      {
-
-        x: x + config.padding,
-
-        y: y + config.padding,
-
-        w: config.width - config.padding * 2,
-
-        h: config.height - config.padding * 2,
-
-        fontSize: config.fontSize,
-
-        minFontSize: config.minFontSize,
-
-        color: config.color,
-
-        lineHeight: config.lineHeight
-
-      }
-
+      pickupText,
+      BINGO_CONFIG.positions.pickup
     );
 
 
-    // チェックマーク
-    if (bingoSelected[i]) {
+    // ======================================
+    // お題
+    // ======================================
 
-      drawBingoCheck(ctx, x, y, config);
+    let questionIndex = 0;
+
+
+    for (let i = 0; i < 25; i++) {
+
+      // 中央は固定
+      if (i === 12) continue;
+
+
+      const question = bingoQuestions[questionIndex];
+
+      questionIndex++;
+
+
+      const row = Math.floor(i / 5);
+
+      const col = i % 5;
+
+
+      const config = BINGO_CONFIG.positions.cells;
+
+
+      const x =
+        config.startX +
+        col * (config.width + config.gapX);
+
+
+      const y =
+        config.startY +
+        row * (config.height + config.gapY);
+
+
+      // 選択済み背景
+      if (bingoSelected[i]) {
+
+        ctx.fillStyle =
+          BINGO_CONFIG.selectedStyle.background;
+
+        ctx.fillRect(
+          x,
+          y,
+          config.width,
+          config.height
+        );
+
+      }
+
+
+      // お題文字
+      drawBingoText(
+        ctx,
+        question.question,
+        {
+
+          x: x + config.padding,
+
+          y: y + config.padding,
+
+          w: config.width - config.padding * 2,
+
+          h: config.height - config.padding * 2,
+
+          fontSize: config.fontSize,
+
+          minFontSize: config.minFontSize,
+
+          color: config.color,
+
+          lineHeight: config.lineHeight
+
+        }
+
+      );
+
+
+      // チェックマーク
+      if (bingoSelected[i]) {
+
+        drawBingoCheck(ctx, x, y, config);
+
+      }
 
     }
 
-  }
+  });
 
 }
 
@@ -1322,14 +1337,34 @@ function toggleBingoCell(index) {
   if (index === 12) return;
 
 
+  // 変更前のビンゴ数
+  const previousCount =
+    calculateBingoCount();
+
+
+  // 選択状態を切り替え
   bingoSelected[index] = !bingoSelected[index];
 
 
+  // 表示更新
   updateBingoGrid();
 
   updateBingoCount();
 
   renderBingoCard();
+
+
+  // 変更後のビンゴ数
+  const newCount =
+    calculateBingoCount();
+
+
+  // ビンゴ数が増えた場合
+  if (newCount > previousCount) {
+
+    showBingoAchievement(newCount);
+
+  }
 
 }
 
@@ -1449,8 +1484,15 @@ function updateBingoCount() {
   const count = calculateBingoCount();
 
 
+  // モーダル内の数字
   document.getElementById(
     "bingoCount"
+  ).textContent = count;
+
+
+  // メイン画面の簡易表示
+  document.getElementById(
+    "bingoCountCompact"
   ).textContent = count;
 
 
@@ -1475,14 +1517,21 @@ function updateBingoCount() {
   else if (count < 6) {
 
     message.textContent =
-      "どんどん埋まってきた！埋め終わったら画像を保存しよう！";
+      "どんどん埋まってきた！";
+
+  }
+
+  else if (count < 12) {
+
+    message.textContent =
+      "すごい！たくさんビンゴが達成されているよ！";
 
   }
 
   else {
 
     message.textContent =
-      "かなりのビンゴ数！Xで結果をシェアしてみよう！";
+      "PERFECT！全ライン達成！！";
 
   }
 
@@ -1509,6 +1558,93 @@ function updateBingoCount() {
       "ビンゴカードをダウンロード";
 
   }
+
+}
+
+
+/* ========================================
+   ⑯-2 ビンゴ達成演出
+======================================== */
+
+let bingoAchievementTimer = null;
+
+
+function showBingoAchievement(count) {
+
+  const achievement =
+    document.getElementById("bingoAchievement");
+
+
+  // 前回のタイマーを解除
+  clearTimeout(bingoAchievementTimer);
+
+
+  // 最大ビンゴ数
+  const isPerfect = count === 12;
+
+
+  // 表示内容
+  if (isPerfect) {
+
+    achievement.innerHTML = `
+      <div class="bingo-achievement-inner perfect">
+
+        <div class="bingo-achievement-sub">
+          ✦ PERFECT ✦
+        </div>
+
+        <div class="bingo-achievement-main">
+          12ビンゴ達成！
+        </div>
+
+        <div class="bingo-achievement-message">
+          全ラインコンプリート！！
+        </div>
+
+      </div>
+    `;
+
+  } else {
+
+    achievement.innerHTML = `
+      <div class="bingo-achievement-inner">
+
+        <div class="bingo-achievement-sub">
+          ✦ CONGRATULATIONS ✦
+        </div>
+
+        <div class="bingo-achievement-main">
+          ${count}ビンゴ達成！
+        </div>
+
+      </div>
+    `;
+
+  }
+
+
+  // アニメーションをリセット
+  achievement.classList.remove("show");
+
+  achievement.classList.toggle(
+    "perfect",
+    isPerfect
+  );
+
+
+  // 再描画してアニメーションを再実行
+  void achievement.offsetWidth;
+
+
+  achievement.classList.add("show");
+
+
+  // 一定時間後に消す
+  bingoAchievementTimer = setTimeout(() => {
+
+    achievement.classList.remove("show");
+
+  }, isPerfect ? 2600 : 1900);
 
 }
 
@@ -1623,9 +1759,50 @@ url,
 }
 
 
+/* ========================================
+   ⑲ モーダル操作
+======================================== */
+
+// モーダルを開く
+function openBingoModal() {
+
+  if (!bingoGenerated) return;
+
+
+  const modal =
+    document.getElementById("bingoModal");
+
+
+  modal.classList.add("is-open");
+
+  modal.setAttribute("aria-hidden", "false");
+
+
+  document.body.classList.add("bingo-modal-open");
+
+}
+
+
+// モーダルを閉じる
+function closeBingoModal() {
+
+  const modal =
+    document.getElementById("bingoModal");
+
+
+  modal.classList.remove("is-open");
+
+  modal.setAttribute("aria-hidden", "true");
+
+
+  document.body.classList.remove("bingo-modal-open");
+
+}
+
+
 
 /* ========================================
-   ⑲ イベント登録
+   ⑳ イベント登録
 ======================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -1647,6 +1824,43 @@ document.addEventListener("DOMContentLoaded", () => {
   document
     .getElementById("bingoXBtn")
     .addEventListener("click", postBingoToX);
+
+  // プレビュークリックでモーダルを開く
+  document
+    .getElementById("bingoPreviewOpen")
+    .addEventListener("click", openBingoModal);
+
+
+  // 閉じるボタン
+  document
+    .getElementById("bingoModalClose")
+    .addEventListener("click", closeBingoModal);
+
+
+  // 背景部分をクリックして閉じる
+  document
+    .getElementById("bingoModal")
+    .addEventListener("click", event => {
+
+      if (event.target.id === "bingoModal") {
+
+        closeBingoModal();
+
+      }
+
+    });
+
+
+  // Escapeキーで閉じる
+  document.addEventListener("keydown", event => {
+
+    if (event.key === "Escape") {
+
+      closeBingoModal();
+
+    }
+
+  });
 
 
 });

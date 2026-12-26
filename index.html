@@ -1325,213 +1325,303 @@
 
 
     <!-- =========================
-        ① ビンゴ生成設定
+        ビンゴメインレイアウト
     ========================== -->
-    <div class="bingo-settings">
 
-      <!-- 生成者名 -->
-      <div class="bingo-setting-card">
+    <div class="bingo-main-layout">
 
-        <label for="bingoUserName">
-          ① ビンゴ生成者名
-        </label>
+      <!-- =========================
+          ① ビンゴ生成設定
+      ========================== -->
 
-        <input
-          type="text"
-          id="bingoUserName"
-          placeholder="名前を入力してください"
-          maxlength="20"
+      <div class="bingo-settings">
+
+        <!-- 生成者名 -->
+        <div class="bingo-setting-card">
+
+          <label for="bingoUserName">
+            ① ビンゴ生成者名
+          </label>
+
+          <input
+            type="text"
+            id="bingoUserName"
+            placeholder="名前を入力してください"
+            maxlength="20"
+          >
+
+          <p class="bingo-help">
+            ビンゴカードの上部に表示されます。
+          </p>
+
+        </div>
+
+
+        <!-- ピックアップ -->
+        <div class="bingo-setting-card">
+
+          <label>
+            ② ピックアップ
+          </label>
+
+          <p class="bingo-setting-description">
+            自分の応援スタイルに合わせて選ぼう！<br>
+            選択したジャンルのお題が<b>多めに</b>排出されます。
+          </p>
+
+          <div class="bingo-pickup-options">
+
+            <label>
+              <input
+                type="radio"
+                name="bingoPickup"
+                value="なし"
+                checked
+              >
+              <span>完全ランダム</span>
+            </label>
+
+            <label>
+              <input
+                type="radio"
+                name="bingoPickup"
+                value="動画・配信"
+              >
+              <span>動画・配信</span>
+            </label>
+
+            <label>
+              <input
+                type="radio"
+                name="bingoPickup"
+                value="グッズ"
+              >
+              <span>グッズ</span>
+            </label>
+
+            <label>
+              <input
+                type="radio"
+                name="bingoPickup"
+                value="イベント・コラボ"
+              >
+              <span>イベント・コラボ</span>
+            </label>
+
+            <label>
+              <input
+                type="radio"
+                name="bingoPickup"
+                value="応援・SNS"
+              >
+              <span>応援・SNS</span>
+            </label>
+
+          </div>
+
+        </div>
+
+
+        <!-- 生成ボタン -->
+        <button
+          type="button"
+          id="bingoGenerateBtn"
+          class="bingo-generate-btn"
         >
+          <span class="material-symbols-outlined">casino</span>
+          ビンゴ生成
+        </button>
 
-        <p class="bingo-help">
-          ビンゴカードの上部に表示されます。
-        </p>
+        <p
+          id="bingoStatus"
+          class="bingo-status"
+          aria-live="polite"
+        ></p>
 
       </div>
 
 
-      <!-- ピックアップ -->
-      <div class="bingo-setting-card">
 
-        <label>
-          ② ピックアップ
-        </label>
+      <!-- =========================
+          ② ビンゴカード
+      ========================== -->
 
-        <p class="bingo-setting-description">
-          自分の応援スタイルに合わせて選ぼう！<br>
-          選択したジャンルのお題が<b>多めに</b>排出されます。
-        </p>
+      <div
+        id="bingoResult"
+        class="bingo-result"
+      >
 
-        <div class="bingo-pickup-options">
+        <div class="bingo-result-heading">
 
-          <label>
-            <input
-              type="radio"
-              name="bingoPickup"
-              value="なし"
-              checked
-            >
-            <span>完全ランダム</span>
-          </label>
+          <h3>ビンゴカード</h3>
 
-          <label>
-            <input
-              type="radio"
-              name="bingoPickup"
-              value="動画・配信"
-            >
-            <span>動画・配信</span>
-          </label>
+          <p>
+            カードを押すと、お題を選択できます！
+          </p>
 
-          <label>
-            <input
-              type="radio"
-              name="bingoPickup"
-              value="グッズ"
-            >
-            <span>グッズ</span>
-          </label>
+        </div>
 
-          <label>
-            <input
-              type="radio"
-              name="bingoPickup"
-              value="イベント・コラボ"
-            >
-            <span>イベント・コラボ</span>
-          </label>
 
-          <label>
-            <input
-              type="radio"
-              name="bingoPickup"
-              value="応援・SNS"
-            >
-            <span>応援・SNS</span>
-          </label>
+        <!-- ビンゴ数（簡易表示） -->
+        <div class="bingo-count-compact">
+
+          <span id="bingoCountCompact">0</span>
+          <span>ビンゴ達成</span>
+
+        </div>
+
+
+        <!-- カードプレビュー -->
+        <button
+          type="button"
+          id="bingoPreviewOpen"
+          class="bingo-preview-open"
+          aria-label="ビンゴカードを開いてお題を選択する"
+        >
+
+          <div class="bingo-preview">
+
+            <canvas
+              id="bingoCanvas"
+              width="1080"
+              height="1440"
+            ></canvas>
+
+          </div>
+
+          <span class="bingo-preview-overlay">
+            <span class="material-symbols-outlined">
+              open_in_full
+            </span>
+            タップしてお題を選択
+          </span>
+
+        </button>
+
+
+        <!-- 保存・共有 -->
+        <div class="bingo-download-area">
+
+          <button
+            type="button"
+            id="bingoDownloadBtn"
+            class="bingo-download-btn"
+          >
+            <span class="material-symbols-outlined">download</span>
+
+            <span id="bingoDownloadText">
+              ビンゴカードをダウンロード
+            </span>
+          </button>
+
+
+          <button
+            type="button"
+            id="bingoXBtn"
+            class="bingo-x-btn"
+          >
+            <span class="material-symbols-outlined">open_in_new</span>
+            Xでポスト
+          </button>
+
+
+          <p>
+            ※Xで共有する場合は、先にカード画像をダウンロードしてから投稿画面を開いてください。
+          </p>
 
         </div>
 
       </div>
-
-
-      <!-- 生成ボタン -->
-      <button
-        type="button"
-        id="bingoGenerateBtn"
-        class="bingo-generate-btn"
-      >
-        <span class="material-symbols-outlined">casino</span>
-        ビンゴ生成
-      </button>
-
-      <p
-        id="bingoStatus"
-        class="bingo-status"
-        aria-live="polite"
-      ></p>
 
     </div>
 
 
+
     <!-- =========================
-        ② ビンゴカード
+        ③ お題選択モーダル
     ========================== -->
+
     <div
-      id="bingoResult"
-      class="bingo-result"
-      style="display:none;"
+      id="bingoModal"
+      class="bingo-modal"
+      aria-hidden="true"
     >
 
-      <div class="bingo-result-heading">
+      <div class="bingo-modal-content">
 
-        <h3>ビンゴカード</h3>
+        <!-- 閉じるボタン -->
+        <button
+          type="button"
+          id="bingoModalClose"
+          class="bingo-modal-close"
+          aria-label="閉じる"
+        >
+          <span class="material-symbols-outlined">
+            close
+          </span>
+        </button>
 
-        <p>
-          当てはまるお題を選択しよう！
-        </p>
 
-      </div>
+        <!-- ビンゴ数・メッセージ -->
+        <div class="bingo-modal-heading">
+
+          <div class="bingo-modal-count">
+
+            <span class="bingo-modal-count-label">
+              BINGO COUNT
+            </span>
+
+            <div class="bingo-modal-count-number">
+
+              <span id="bingoCount">0</span>
+
+              <span>ビンゴ</span>
+
+            </div>
+
+          </div>
 
 
-      <!-- ビンゴ達成数 -->
-      <div class="bingo-count-card">
+          <p id="bingoCountMessage">
+            当てはまるお題を選んでみよう！
+          </p>
 
-        <span class="bingo-count-label">
-          ビンゴ達成
-        </span>
-
-        <div class="bingo-count-number">
-          <span id="bingoCount">0</span>
-          <span>ビンゴ</span>
         </div>
 
-        <p id="bingoCountMessage">
-          当てはまるお題を選んでみよう！
-        </p>
 
-      </div>
+        <!-- カード -->
+        <div class="bingo-modal-card-area">
+
+          <div class="bingo-modal-card">
+
+            <canvas
+              id="bingoModalCanvas"
+              width="1080"
+              height="1440"
+            ></canvas>
 
 
-      <!-- =========================
-          カードプレビュー
-      ========================== -->
-      <div class="bingo-preview-wrapper">
+            <!-- クリック操作用グリッド -->
+            <div
+              id="bingoClickGrid"
+              class="bingo-click-grid"
+            ></div>
 
-        <div
-          id="bingoPreview"
-          class="bingo-preview"
-        >
+          </div>
 
-          <canvas
-            id="bingoCanvas"
-            width="1080"
-            height="1440"
-          ></canvas>
 
-          <!-- クリック操作用の透明グリッド -->
+          <!-- ビンゴ達成演出 -->
           <div
-            id="bingoClickGrid"
-            class="bingo-click-grid"
+            id="bingoAchievement"
+            class="bingo-achievement"
+            aria-live="polite"
           ></div>
 
         </div>
 
-      </div>
 
-
-      <p class="bingo-preview-help">
-        マスをクリックすると、達成・未達成を切り替えられます。
-      </p>
-
-
-      <!-- =========================
-          ダウンロード
-      ========================== -->
-      <div class="bingo-download-area">
-
-        <button
-          type="button"
-          id="bingoDownloadBtn"
-          class="bingo-download-btn"
-        >
-          <span class="material-symbols-outlined">download</span>
-          <span id="bingoDownloadText">
-            ビンゴカードをダウンロード
-          </span>
-        </button>
-
-        <button
-          type="button"
-          id="bingoXBtn"
-          class="bingo-x-btn"
-        >
-          <span class="material-symbols-outlined">open_in_new</span>
-          Xでポスト
-        </button>
-
-        <p>
-          ※Xで共有する場合は、先にカード画像をダウンロードしてから投稿画面を開いてください。
+        <p class="bingo-modal-help">
+          当てはまるお題をタップしてチェックしよう！
         </p>
 
       </div>
