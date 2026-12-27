@@ -8846,7 +8846,7 @@ body.bingo-modal-open {
 
 }
 
-.guide-v2-nav a {
+.guide-v2-nav button {
 
   display: flex;
   flex-direction: column;
@@ -8878,14 +8878,14 @@ body.bingo-modal-open {
 
 }
 
-.guide-v2-nav a .material-symbols-outlined {
+.guide-v2-nav button .material-symbols-outlined {
 
   font-size: 25px;
   color: var(--guide-primary);
 
 }
 
-.guide-v2-nav a:hover {
+.guide-v2-nav button:hover {
 
   background: var(--guide-primary-light);
   border-color: #E7AAAA;
@@ -9764,7 +9764,7 @@ body.bingo-modal-open {
 
   }
 
-  .guide-v2-nav a {
+  .guide-v2-nav button {
 
     min-height: 72px;
 

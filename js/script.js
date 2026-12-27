@@ -2351,6 +2351,42 @@ document.addEventListener("DOMContentLoaded", function() {
 
 });
 
+/* ================================================
+   使い方ガイド：ページ内スクロール
+================================================ */
+
+function scrollGuideTo(targetId){
+
+  const target =
+    document.getElementById(targetId);
+
+  if(!target){
+    return;
+  }
+
+  const header =
+    document.querySelector("header");
+
+  const headerHeight =
+    header
+      ? header.offsetHeight
+      : 0;
+
+  const y =
+    target.getBoundingClientRect().top +
+    window.pageYOffset -
+    headerHeight -
+    90;
+
+  window.scrollTo({
+
+    top:y,
+    behavior:"smooth"
+
+  });
+
+}
+
  
 loadNews();
 loadTodayContent();
