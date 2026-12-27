@@ -7361,6 +7361,7 @@ padding: 12px 16px;
   margin: -4px 0 14px;
   color: #777;
   font-size: 13px;
+  line-height: 1.4;
 }
 
 
@@ -7745,7 +7746,7 @@ padding: 12px 16px;
   margin: 0;
 
   color: #888;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
 }
 
@@ -8245,13 +8246,10 @@ padding: 12px 16px;
 
 
 .bingo-modal-heading p {
-
   margin: 5px 0 0;
-
   color: rgba(255, 255, 255, 0.9);
-
   font-size: 13px;
-
+  line-height: 1.4;
 }
 
 
