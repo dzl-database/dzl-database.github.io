@@ -1236,188 +1236,256 @@ function renderBingoCard() {
 
 
 /* ========================================
-⑩ テキスト描画
+   ⑩ テキスト描画
 ======================================== */
 
 function drawBingoText(ctx, text, config) {
 
-const x = config.x;
-const y = config.y;
-const w = config.w;
-const h = config.h;
+  const x = config.x;
+  const y = config.y;
+  const w = config.w;
+  const h = config.h;
 
-let fontSize = config.fontSize || 25;
+  let fontSize = config.fontSize || 25;
 
-const minFontSize = config.minFontSize || 14;
+  const minFontSize = config.minFontSize || 14;
 
-const fontFamily =
-"'LINE Seed JP', sans-serif";
-
-// ======================================
-// 文字列を単語単位に分割
-// ======================================
-
-function tokenizeText(text) {
-
-// 日本語の単語区切りに対応
-if (typeof Intl.Segmenter !== "undefined") {
-
-  const segmenter = new Intl.Segmenter(
-    "ja",
-    { granularity: "word" }
-  );
-
-  return Array.from(
-    segmenter.segment(text),
-    item => item.segment
-  );
-
-}
+  const fontFamily =
+    "'LINE Seed JP', sans-serif";
 
 
-// Segmenter非対応ブラウザ用
-// 英数字の連続を1つのまとまりとして扱う
+  // ======================================
+  // 文字列を折り返す
+  // ======================================
 
-return text.match(
-  /[A-Za-z0-9]+(?:[._-][A-Za-z0-9]+)*|\s+|./gu
-) || [];
+  function wrapText(size) {
 
-}
+    ctx.font = `bold ${size}px ${fontFamily}`;
 
-// ======================================
-// 単語単位で折り返す
-// ======================================
-
-function wrapText(size) {
-
-ctx.font = `bold ${size}px ${fontFamily}`;
-
-const tokens = tokenizeText(text);
-
-const result = [];
-
-let line = "";
+    const result = [];
 
 
-tokens.forEach(token => {
-
-  const testLine = line + token;
-
-  // 現在の行に追加しても収まる場合
-  if (
-    !line ||
-    ctx.measureText(testLine).width <= w
-  ) {
-
-    line = testLine;
-
-    return;
-
-  }
+    // 明示的な改行にも対応
+    const paragraphs = String(text ?? "")
+      .split(/\r\n|\r|\n/);
 
 
-  // 収まらない場合は次の行へ
-  result.push(line.trimEnd());
+    paragraphs.forEach(paragraph => {
 
-  line = token.trimStart();
-
-
-  // 単語自体が幅を超える場合
-  // 文字単位で分割する
-  if (ctx.measureText(line).width > w) {
-
-    const chars = Array.from(line);
-
-    line = "";
+      // 英数字の連続はまとめて扱い、
+      // 日本語は1文字ずつ扱う
+      const tokens = paragraph.match(
+        /[A-Za-z0-9]+(?:[._-][A-Za-z0-9]+)*|[\s\S]/gu
+      ) || [];
 
 
-    chars.forEach(char => {
+      let line = "";
 
-      const testChar = line + char;
 
-      if (
-        line &&
-        ctx.measureText(testChar).width > w
-      ) {
+      tokens.forEach(token => {
 
-        result.push(line);
+        // 空白だけの行頭は避ける
+        if (!line && /^\s+$/.test(token)) {
+          return;
+        }
 
-        line = char;
 
-      } else {
+        // 単語が幅を超える場合は文字単位に分割
+        const pieces =
+          ctx.measureText(token).width > w
+            ? Array.from(token)
+            : [token];
 
-        line = testChar;
 
+        pieces.forEach(piece => {
+
+          const testLine = line + piece;
+
+
+          // そのまま追加できる場合
+          if (
+            !line ||
+            ctx.measureText(testLine).width <= w
+          ) {
+
+            line = testLine;
+
+          }
+
+          // 収まらない場合は次の行へ
+          else {
+
+            result.push(line.trimEnd());
+
+            line = piece.trimStart();
+
+          }
+
+        });
+
+      });
+
+
+      if (line) {
+        result.push(line.trimEnd());
       }
 
     });
 
+
+    // ======================================
+    // 短すぎる行を調整
+    // ======================================
+
+    for (let i = 1; i < result.length; i++) {
+
+      let currentChars =
+        Array.from(result[i]);
+
+
+      // 1〜2文字だけの行を調整
+      while (
+        currentChars.length <= 2 &&
+        Array.from(result[i - 1]).length >= 4 &&
+        !/^[A-Za-z0-9]/.test(result[i])
+      ) {
+
+        const previousChars =
+          Array.from(result[i - 1]);
+
+
+        const movedChar = previousChars.pop();
+
+        const newLine =
+          movedChar + result[i];
+
+
+        // 幅に収まる場合だけ移動
+        if (
+          ctx.measureText(newLine).width <= w
+        ) {
+
+          result[i - 1] = previousChars.join("");
+
+          result[i] = newLine;
+
+          currentChars = Array.from(result[i]);
+
+        } else {
+
+          break;
+
+        }
+
+      }
+
+    }
+
+
+    // ======================================
+    // 行頭に句読点が来ないように調整
+    // ======================================
+
+    const forbiddenStart =
+      /^[、。，．！？：；）」』】〕〉》]/u;
+
+
+    for (let i = 1; i < result.length; i++) {
+
+      if (forbiddenStart.test(result[i])) {
+
+        const firstChar =
+          Array.from(result[i])[0];
+
+        const newPreviousLine =
+          result[i - 1] + firstChar;
+
+
+        if (
+          ctx.measureText(newPreviousLine).width <= w
+        ) {
+
+          result[i - 1] = newPreviousLine;
+
+          result[i] =
+            Array.from(result[i]).slice(1).join("");
+
+        }
+
+      }
+
+    }
+
+
+    return result;
+
   }
 
-});
 
 
-if (line) {
-  result.push(line.trimEnd());
-}
+  // ======================================
+  // 文字サイズを自動調整
+  // ======================================
+
+  let lines = [];
+
+  while (fontSize >= minFontSize) {
+
+    lines = wrapText(fontSize);
 
 
-return result;
-
-}
-
-// ======================================
-// 収まるまで文字サイズを縮小
-// ======================================
-
-let lines = [];
-
-while (fontSize >= minFontSize) {
-
-lines = wrapText(fontSize);
-
-const lineHeight =
-  fontSize * (config.lineHeight || 1.35);
+    const lineHeight =
+      fontSize * (config.lineHeight || 1.35);
 
 
-if (lines.length * lineHeight <= h) {
-  break;
-}
+    if (lines.length * lineHeight <= h) {
+      break;
+    }
 
-fontSize--;
 
-}
+    fontSize--;
 
-// ======================================
-// 描画
-// ======================================
+  }
 
-ctx.font = `bold ${fontSize}px ${fontFamily}`;
 
-ctx.fillStyle = config.color || "#111";
 
-ctx.textAlign = "center";
+  // ======================================
+  // 描画
+  // ======================================
 
-ctx.textBaseline = "middle";
+  ctx.font = `bold ${fontSize}px ${fontFamily}`;
 
-const lineHeight =
-fontSize * (config.lineHeight || 1.35);
+  ctx.fillStyle = config.color || "#111";
 
-const totalHeight =
-lines.length * lineHeight;
+  ctx.textAlign = "center";
 
-const startY =
-y + (h - totalHeight) / 2 + lineHeight / 2;
+  ctx.textBaseline = "middle";
 
-lines.forEach((line, index) => {
 
-ctx.fillText(
-  line,
-  x + w / 2,
-  startY + index * lineHeight
-);
+  const lineHeight = Math.min(
+    fontSize * (config.lineHeight || 1.35),
+    h / Math.max(lines.length, 1)
+  );
 
-});
+
+  const totalHeight =
+    lines.length * lineHeight;
+
+
+  const startY =
+    y + (h - totalHeight) / 2 + lineHeight / 2;
+
+
+  lines.forEach((line, index) => {
+
+    ctx.fillText(
+      line,
+      x + w / 2,
+      startY + index * lineHeight,
+      w
+    );
+
+  });
 
 }
 
