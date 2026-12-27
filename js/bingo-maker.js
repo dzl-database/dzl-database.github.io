@@ -1961,7 +1961,7 @@ function downloadBingoCard() {
 
 
   // ファイル名を固定
-  link.download = "ドズル社データベース.png";
+  link.download = "ドズル社推し活ビンゴ.png";
 
 
   link.href = canvas.toDataURL("image/png");
