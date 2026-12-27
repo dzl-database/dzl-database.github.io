@@ -1563,7 +1563,7 @@ font-size:18px;
 
 /* ===== リンク ===== */
 #guide a {
-  color: #1976d2;
+  color: #111111;
   text-decoration: none;
   font-weight: 500;
 }
@@ -8864,7 +8864,7 @@ body.bingo-modal-open {
   border: 1px solid var(--guide-border);
   border-radius: 12px;
 
-  color: var(--guide-text);
+  color: #554D49;
 
   font-size: 13px;
   font-weight: 700;
@@ -8881,7 +8881,7 @@ body.bingo-modal-open {
 .guide-v2-nav button .material-symbols-outlined {
 
   font-size: 25px;
-  color: var(--guide-primary);
+  color: #554D49;
 
 }
 
