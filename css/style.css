@@ -8042,6 +8042,33 @@ padding: 12px 16px;
    ④ モーダル
 ======================================== */
 
+/* モーダル内のクリック操作を調整 */
+
+/* 閉じるボタンはクリック可能 */
+.bingo-modal-close {
+  pointer-events: auto;
+}
+
+/* ビンゴ数・メッセージはクリックを通過 */
+.bingo-modal-heading {
+  pointer-events: none;
+}
+
+/* カード周辺の空白もクリックを通過 */
+.bingo-modal-card-area {
+  pointer-events: none;
+}
+
+/* ビンゴカード本体はクリック可能 */
+.bingo-modal-card {
+  pointer-events: auto;
+}
+
+/* 下部の説明もクリックを通過 */
+.bingo-modal-help {
+  pointer-events: none;
+}
+
 .bingo-modal {
 
   position: fixed;
@@ -8094,23 +8121,16 @@ padding: 12px 16px;
 /* モーダル本体 */
 
 .bingo-modal-content {
-
   position: relative;
-
   display: flex;
-
   flex-direction: column;
-
   align-items: center;
-
   width: 100%;
-
   max-height: 100%;
-
   padding: 10px 0;
-
   box-sizing: border-box;
-
+  /* ★追加 */
+  pointer-events: none;
 }
 
 
@@ -8361,7 +8381,19 @@ body.bingo-modal-open {
 
   position: absolute;
 
-  inset: 0;
+  /* カードの中央を基準に配置 */
+  top: 50%;
+  left: 50%;
+
+  right: auto;
+  bottom: auto;
+
+  /* 画面幅に合わせて広げる */
+  width: min(700px, calc(100vw - 32px));
+
+  height: 100%;
+
+  transform: translate(-50%, -50%);
 
   z-index: 20;
 
@@ -8371,7 +8403,8 @@ body.bingo-modal-open {
 
   justify-content: center;
 
-  overflow: hidden;
+  /* はみ出した部分を表示 */
+  overflow: visible;
 
   pointer-events: none;
 
@@ -8390,6 +8423,10 @@ body.bingo-modal-open {
 .bingo-achievement-inner {
 
   position: relative;
+
+  /* ★追加 */
+  max-width: calc(100vw - 48px);
+  box-sizing: border-box;
 
   padding: 22px 35px;
 
