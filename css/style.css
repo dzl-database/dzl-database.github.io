@@ -7743,12 +7743,97 @@ padding: 12px 16px;
 }
 
 
-.bingo-download-area > p {
-  margin: 0;
+/* ========================================
+   ビンゴカード共有時の注意事項
+======================================== */
+
+.bingo-share-note {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 10px;
+
+  margin-top: 4px;
+
+  padding: 13px 15px;
+
+  background: #fff5f5;
+
+  border: 1px solid #f3caca;
+
+  border-left: 4px solid #d90000;
+
+  border-radius: 9px;
+
+  box-sizing: border-box;
+
+}
+
+
+/* 注意事項1つ分 */
+
+.bingo-share-note-item {
+
+  display: flex;
+
+  align-items: flex-start;
+
+  gap: 9px;
 
   color: #555;
-  font-size: 15px;
-  line-height: 1.4;
+
+}
+
+
+/* アイコン */
+
+.bingo-share-note-item > .material-symbols-outlined {
+
+  flex-shrink: 0;
+
+  margin-top: 1px;
+
+  color: #d90000;
+
+  font-size: 21px;
+
+}
+
+
+/* 説明文 */
+
+.bingo-share-note-item p {
+
+  margin: 0;
+
+  font-size: 13px;
+
+  line-height: 1.65;
+
+}
+
+
+/* 重要な部分 */
+
+.bingo-share-note-item b {
+
+  color: #c00000;
+
+  font-weight: 800;
+
+}
+
+
+/* 2つ目の注意事項 */
+
+.bingo-share-note-item.warning {
+
+  padding-top: 9px;
+
+  border-top: 1px solid #edcccc;
+
 }
 
 
