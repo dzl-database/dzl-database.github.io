@@ -163,6 +163,228 @@ let bingoGenerating = false;
 
 
 /* ========================================
+   ②-2 ローカルストレージ
+======================================== */
+
+// 保存に使用するキー
+const BINGO_STORAGE_KEY = "dozleBingoHistory";
+
+
+// ======================================
+// 履歴を保存
+// ======================================
+
+function saveBingoHistory() {
+
+  const name =
+    document.getElementById("bingoUserName").value;
+
+  const pickupInput =
+    document.querySelector(
+      'input[name="bingoPickup"]:checked'
+    );
+
+  const pickup = pickupInput
+    ? pickupInput.value
+    : "なし";
+
+
+  const history = {
+
+    // 保存日時
+    savedAt: new Date().toISOString(),
+
+    // 生成者名
+    name,
+
+    // ピックアップ選択
+    pickup,
+
+    // ビンゴ生成済みかどうか
+    generated: bingoGenerated,
+
+    // 抽選されたお題
+    questions: bingoQuestions,
+
+    // 各マスの選択状態
+    selected: bingoSelected
+
+  };
+
+
+  try {
+
+    localStorage.setItem(
+      BINGO_STORAGE_KEY,
+      JSON.stringify(history)
+    );
+
+  } catch (error) {
+
+    console.error(
+      "ビンゴ履歴の保存に失敗しました。",
+      error
+    );
+
+  }
+
+}
+
+
+
+// ======================================
+// 履歴を読み込む
+// ======================================
+
+async function restoreBingoHistory() {
+
+  let history;
+
+
+  try {
+
+    const saved =
+      localStorage.getItem(BINGO_STORAGE_KEY);
+
+    if (!saved) return;
+
+    history = JSON.parse(saved);
+
+  } catch (error) {
+
+    console.error(
+      "ビンゴ履歴の読み込みに失敗しました。",
+      error
+    );
+
+    return;
+
+  }
+
+
+  // ======================================
+  // 入力内容を復元
+  // ======================================
+
+  document.getElementById(
+    "bingoUserName"
+  ).value = history.name || "";
+
+
+  const pickupInput =
+    document.querySelector(
+      `input[name="bingoPickup"][value="${CSS.escape(history.pickup || "なし")}"]`
+    );
+
+  if (pickupInput) {
+    pickupInput.checked = true;
+  }
+
+
+  // ======================================
+  // 生成前の状態ならここで終了
+  // ======================================
+
+  if (!history.generated) {
+
+    bingoGenerated = false;
+
+    bingoQuestions = [];
+
+    bingoSelected = [];
+
+    return;
+
+  }
+
+
+  // ======================================
+  // 保存データの確認
+  // ======================================
+
+  if (
+    !Array.isArray(history.questions) ||
+    history.questions.length !== 24 ||
+    !Array.isArray(history.selected) ||
+    history.selected.length !== 25
+  ) {
+
+    console.warn(
+      "保存されたビンゴデータが正しくありません。"
+    );
+
+    return;
+
+  }
+
+
+  // ======================================
+  // ビンゴデータを復元
+  // ======================================
+
+  bingoQuestions = history.questions;
+
+  bingoSelected = history.selected;
+
+  bingoGenerated = true;
+
+
+  try {
+
+    // 背景画像
+    await loadBingoBackground();
+
+    // フォント
+    await document.fonts.ready;
+
+    // カード描画
+    renderBingoCard();
+
+    // クリック用グリッド
+    createBingoClickGrid();
+
+    // ビンゴ数更新
+    updateBingoCount();
+
+
+    // ビンゴ結果を表示
+    document
+      .getElementById("bingoResult")
+      .classList.add("is-visible");
+
+
+    // 生成ボタンの表示を変更
+    document.getElementById(
+      "bingoGenerateBtn"
+    ).innerHTML =
+      '<span class="material-symbols-outlined">casino</span>もう一度生成';
+
+
+    // 状態表示
+    document.getElementById(
+      "bingoStatus"
+    ).textContent =
+      "前回のビンゴカードを復元しました！";
+
+
+  } catch (error) {
+
+    console.error(
+      "ビンゴカードの復元に失敗しました。",
+      error
+    );
+
+    document.getElementById(
+      "bingoStatus"
+    ).textContent =
+      "前回のビンゴカードを復元できませんでした。";
+
+  }
+
+}
+
+
+/* ========================================
    ③ CSV読み込み
 ======================================== */
 
@@ -763,6 +985,9 @@ async function createBingo() {
 
     bingoGenerated = true;
 
+    // 履歴を保存
+    saveBingoHistory();
+
 
   } catch (error) {
 
@@ -1346,6 +1571,10 @@ function toggleBingoCell(index) {
   bingoSelected[index] = !bingoSelected[index];
 
 
+  // 履歴を保存
+  saveBingoHistory();
+
+
   // 表示更新
   updateBingoGrid();
 
@@ -1517,14 +1746,14 @@ function updateBingoCount() {
   else if (count < 6) {
 
     message.textContent =
-      "どんどん埋まってきた！";
+      "どんどん埋まってきた！埋め終わったら画像を保存しよう！";
 
   }
 
   else if (count < 12) {
 
     message.textContent =
-      "すごい！たくさんビンゴが達成されているよ！";
+      "かなりのビンゴ数！Xで結果をシェアしてみよう！";
 
   }
 
@@ -1660,19 +1889,12 @@ function downloadBingoCard() {
     document.getElementById("bingoCanvas");
 
 
-  const name =
-    document.getElementById("bingoUserName").value.trim();
-
-
-  const filename =
-    name
-      ? `ドズル社推し活ビンゴ_${name}.png`
-      : "ドズル社推し活ビンゴ.png";
-
-
   const link = document.createElement("a");
 
-  link.download = filename;
+
+  // ファイル名を固定
+  link.download = "ドズル社データベース.png";
+
 
   link.href = canvas.toDataURL("image/png");
 
@@ -1861,6 +2083,35 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
   });
+
+  // ======================================
+  // 入力内容の変更を保存
+  // ======================================
+
+  // 生成者名
+  document
+    .getElementById("bingoUserName")
+    .addEventListener("input", saveBingoHistory);
+
+
+  // ピックアップ選択
+  document
+    .querySelectorAll('input[name="bingoPickup"]')
+    .forEach(input => {
+
+      input.addEventListener(
+        "change",
+        saveBingoHistory
+      );
+
+    });
+
+
+  // ======================================
+  // 前回の履歴を復元
+  // ======================================
+
+  restoreBingoHistory();
 
 
 });
