@@ -8689,3 +8689,1288 @@ body.bingo-modal-open {
   }
 
 }
+
+
+/* ==================================================
+   GUIDE PAGE V2
+   ドズル社データベース 使い方ページ
+================================================== */
+
+.guide-v2 {
+
+  --guide-primary: #D90000;
+  --guide-primary-dark: #B90000;
+  --guide-primary-light: #FFF0EF;
+  --guide-bg: #FAF8F7;
+  --guide-border: #EAE3E1;
+  --guide-text: #282321;
+  --guide-muted: #716966;
+
+  width: 100%;
+  color: var(--guide-text);
+  font-size: 15px;
+  line-height: 1.8;
+
+}
+
+.guide-v2 * {
+  box-sizing: border-box;
+}
+
+
+/* =========================
+   ヘッダー
+========================= */
+
+.guide-v2-hero {
+
+  position: relative;
+  overflow: hidden;
+
+  padding: 35px 30px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #FFF5F3 0%,
+      #FFFFFF 65%,
+      #FFF0EF 100%
+    );
+
+  border: 1px solid #F0DEDA;
+  border-radius: 18px;
+
+  margin-bottom: 24px;
+
+}
+
+.guide-v2-hero::after {
+
+  content: "";
+
+  position: absolute;
+
+  width: 180px;
+  height: 180px;
+
+  right: -50px;
+  bottom: -90px;
+
+  background: rgba(217, 0, 0, 0.055);
+
+  border-radius: 50%;
+
+}
+
+.guide-v2-eyebrow {
+
+  display: inline-block;
+
+  color: var(--guide-primary);
+
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+
+  margin-bottom: 8px;
+
+}
+
+.guide-v2-hero h2 {
+
+  margin: 0 0 12px;
+
+  font-size: clamp(25px, 4vw, 34px);
+  font-weight: 800;
+
+  color: var(--guide-text);
+
+  border: none;
+  padding: 0;
+
+}
+
+.guide-v2-hero > p {
+
+  max-width: 650px;
+
+  margin: 0;
+
+  font-size: 15px;
+  line-height: 1.9;
+
+  color: var(--guide-muted);
+
+}
+
+.guide-v2-hero-note {
+
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  margin-top: 20px;
+
+  padding: 8px 13px;
+
+  background: #FFFFFF;
+  border: 1px solid #F0DEDA;
+
+  border-radius: 8px;
+
+  font-size: 12px;
+  color: #625451;
+
+}
+
+.guide-v2-hero-note .material-symbols-outlined {
+
+  font-size: 18px;
+  color: var(--guide-primary);
+
+}
+
+
+/* =========================
+   ページ内ナビゲーション
+========================= */
+
+.guide-v2-nav {
+
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+
+  gap: 10px;
+
+  margin-bottom: 48px;
+
+}
+
+.guide-v2-nav a {
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  min-height: 85px;
+
+  padding: 12px 8px;
+
+  background: #FFFFFF;
+
+  border: 1px solid var(--guide-border);
+  border-radius: 12px;
+
+  color: var(--guide-text);
+
+  font-size: 13px;
+  font-weight: 700;
+
+  text-decoration: none;
+
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.2s;
+
+}
+
+.guide-v2-nav a .material-symbols-outlined {
+
+  font-size: 25px;
+  color: var(--guide-primary);
+
+}
+
+.guide-v2-nav a:hover {
+
+  background: var(--guide-primary-light);
+  border-color: #E7AAAA;
+
+  transform: translateY(-2px);
+
+}
+
+
+/* =========================
+   セクション
+========================= */
+
+.guide-v2-section {
+
+  margin-bottom: 55px;
+
+  scroll-margin-top: 25px;
+
+}
+
+.guide-v2-section-heading {
+
+  display: flex;
+  align-items: center;
+  gap: 17px;
+
+  margin-bottom: 22px;
+
+  padding-bottom: 17px;
+
+  border-bottom: 2px solid var(--guide-border);
+
+}
+
+.guide-v2-section-number {
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 48px;
+  height: 48px;
+
+  background: var(--guide-primary);
+
+  border-radius: 13px;
+
+  color: #FFFFFF;
+
+  font-size: 18px;
+  font-weight: 800;
+
+}
+
+.guide-v2-section-label {
+
+  display: block;
+
+  color: var(--guide-primary);
+
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+
+}
+
+.guide-v2-section-heading h3 {
+
+  margin: 2px 0 1px;
+
+  font-size: 22px;
+  font-weight: 800;
+
+  color: var(--guide-text);
+
+}
+
+.guide-v2-section-heading p {
+
+  margin: 0;
+
+  color: var(--guide-muted);
+
+  font-size: 13px;
+
+}
+
+
+/* =========================
+   基本カード
+========================= */
+
+.guide-v2-card {
+
+  padding: 23px 24px;
+
+  margin-bottom: 15px;
+
+  background: #FFFFFF;
+
+  border: 1px solid var(--guide-border);
+  border-radius: 13px;
+
+  box-shadow: 0 2px 8px rgba(40, 20, 15, 0.035);
+
+}
+
+.guide-v2-card-heading {
+
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  margin-bottom: 13px;
+
+}
+
+.guide-v2-card-heading > .material-symbols-outlined {
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 37px;
+  height: 37px;
+
+  background: var(--guide-primary-light);
+
+  border-radius: 10px;
+
+  color: var(--guide-primary);
+
+  font-size: 21px;
+
+}
+
+.guide-v2-card-heading h4 {
+
+  margin: 0;
+
+  font-size: 17px;
+  font-weight: 800;
+
+  color: var(--guide-text);
+
+}
+
+.guide-v2-badge {
+
+  margin-left: auto;
+
+  padding: 4px 9px;
+
+  background: #F7F0EF;
+
+  border-radius: 5px;
+
+  color: #796C68;
+
+  font-size: 9px;
+  font-weight: 800;
+
+  letter-spacing: 0.6px;
+
+}
+
+.guide-v2-badge-muted {
+
+  background: #F1F1F1;
+  color: #777777;
+
+}
+
+.guide-v2-card > p {
+
+  margin: 0 0 12px;
+
+  color: #554D49;
+
+  font-size: 14px;
+  line-height: 1.9;
+
+}
+
+.guide-v2-card > p:last-child {
+
+  margin-bottom: 0;
+
+}
+
+
+/* =========================
+   機能説明リスト
+========================= */
+
+.guide-v2-feature {
+
+  margin-top: 18px;
+
+  padding: 17px 19px;
+
+  background: var(--guide-bg);
+
+  border-radius: 10px;
+
+}
+
+.guide-v2-feature h5 {
+
+  margin: 0 0 12px;
+
+  font-size: 13px;
+  font-weight: 800;
+
+  color: var(--guide-primary);
+
+}
+
+.guide-v2-feature ul {
+
+  list-style: none;
+
+  padding: 0;
+  margin: 0;
+
+}
+
+.guide-v2-feature li {
+
+  position: relative;
+
+  padding-left: 17px;
+
+  margin-bottom: 13px;
+
+}
+
+.guide-v2-feature li:last-child {
+
+  margin-bottom: 0;
+
+}
+
+.guide-v2-feature li::before {
+
+  content: "";
+
+  position: absolute;
+
+  top: 9px;
+  left: 0;
+
+  width: 6px;
+  height: 6px;
+
+  background: var(--guide-primary);
+
+  border-radius: 50%;
+
+}
+
+.guide-v2-feature li strong {
+
+  display: block;
+
+  margin-bottom: 2px;
+
+  font-size: 13px;
+  font-weight: 800;
+
+  color: var(--guide-text);
+
+}
+
+.guide-v2-feature li span {
+
+  display: block;
+
+  color: var(--guide-muted);
+
+  font-size: 13px;
+  line-height: 1.8;
+
+}
+
+.guide-v2-sub-note {
+
+  margin-top: 5px;
+
+  font-size: 12px !important;
+
+}
+
+
+/* =========================
+   補足案内
+========================= */
+
+.guide-v2-tip {
+
+  display: flex;
+  align-items: flex-start;
+
+  gap: 9px;
+
+  margin-top: 15px;
+
+  padding: 12px 14px;
+
+  background: #FFF8E9;
+
+  border: 1px solid #F2E5C6;
+  border-radius: 8px;
+
+  color: #66532F;
+
+  font-size: 12px;
+  line-height: 1.8;
+
+}
+
+.guide-v2-tip .material-symbols-outlined {
+
+  flex-shrink: 0;
+
+  font-size: 18px;
+  color: #A77B19;
+
+}
+
+.guide-v2-external-link {
+
+  display: inline-flex;
+  align-items: center;
+
+  gap: 7px;
+
+  margin-top: 8px;
+
+  padding: 10px 16px;
+
+  background: var(--guide-primary-light);
+
+  border-radius: 8px;
+
+  color: var(--guide-primary);
+
+  font-size: 13px;
+  font-weight: 800;
+
+  text-decoration: none;
+
+}
+
+.guide-v2-external-link:hover {
+
+  background: #FFE1DE;
+
+}
+
+.guide-v2-external-link .material-symbols-outlined {
+
+  font-size: 17px;
+
+}
+
+.guide-v2-caption {
+
+  margin-top: 10px !important;
+
+  color: var(--guide-muted) !important;
+
+  font-size: 11px !important;
+
+}
+
+
+/* =========================
+   ツールカード
+========================= */
+
+.guide-v2-tool-card {
+
+  position: relative;
+
+  padding: 25px;
+
+  margin-bottom: 20px;
+
+  background: #FFFFFF;
+
+  border: 1px solid var(--guide-border);
+  border-radius: 15px;
+
+  box-shadow: 0 3px 12px rgba(40, 20, 15, 0.04);
+
+}
+
+.guide-v2-tool-title {
+
+  display: flex;
+  align-items: center;
+
+  gap: 14px;
+
+  margin-bottom: 17px;
+
+}
+
+.guide-v2-tool-icon {
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 52px;
+  height: 52px;
+
+  background: var(--guide-primary-light);
+
+  border-radius: 14px;
+
+  color: var(--guide-primary);
+
+}
+
+.guide-v2-tool-icon .material-symbols-outlined {
+
+  font-size: 29px;
+
+}
+
+.guide-v2-tool-category {
+
+  display: block;
+
+  margin-bottom: 3px;
+
+  color: var(--guide-primary);
+
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+
+}
+
+.guide-v2-tool-title h4 {
+
+  margin: 0;
+
+  font-size: 18px;
+  font-weight: 800;
+
+  color: var(--guide-text);
+
+}
+
+.guide-v2-tool-description {
+
+  margin: 0 0 20px;
+
+  color: #554D49;
+
+  font-size: 14px;
+  line-height: 1.9;
+
+}
+
+
+/* =========================
+   手順リスト
+========================= */
+
+.guide-v2-step-list {
+
+  display: grid;
+
+  gap: 0;
+
+  padding: 17px 19px;
+
+  background: var(--guide-bg);
+
+  border-radius: 11px;
+
+}
+
+.guide-v2-step-list > div {
+
+  display: flex;
+  align-items: flex-start;
+
+  gap: 13px;
+
+  padding: 10px 0;
+
+  border-bottom: 1px solid #EAE3E1;
+
+}
+
+.guide-v2-step-list > div:first-child {
+
+  padding-top: 0;
+
+}
+
+.guide-v2-step-list > div:last-child {
+
+  padding-bottom: 0;
+
+  border-bottom: none;
+
+}
+
+.guide-v2-step-list > div > span {
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 28px;
+  height: 28px;
+
+  background: var(--guide-primary);
+
+  border-radius: 8px;
+
+  color: #FFFFFF;
+
+  font-size: 11px;
+  font-weight: 800;
+
+}
+
+.guide-v2-step-list p {
+
+  margin: 2px 0 0;
+
+  color: #514945;
+
+  font-size: 13px;
+  line-height: 1.8;
+
+}
+
+
+/* =========================
+   ツールのポイント
+========================= */
+
+.guide-v2-tool-point {
+
+  display: flex;
+  align-items: flex-start;
+
+  gap: 10px;
+
+  margin-top: 17px;
+
+  padding: 13px 15px;
+
+  background: var(--guide-primary-light);
+
+  border-radius: 9px;
+
+}
+
+.guide-v2-tool-point .material-symbols-outlined {
+
+  flex-shrink: 0;
+
+  color: var(--guide-primary);
+
+  font-size: 20px;
+
+}
+
+.guide-v2-tool-point p {
+
+  margin: 0;
+
+  color: #69413D;
+
+  font-size: 12px;
+  line-height: 1.8;
+
+}
+
+
+/* =========================
+   ツール追加予定バナー
+========================= */
+
+.guide-v2-info-banner {
+
+  display: flex;
+  align-items: center;
+
+  gap: 15px;
+
+  padding: 21px 23px;
+
+  background:
+    linear-gradient(
+      120deg,
+      #D90000,
+      #B90000
+    );
+
+  border-radius: 13px;
+
+  color: #FFFFFF;
+
+}
+
+.guide-v2-info-banner > .material-symbols-outlined {
+
+  flex-shrink: 0;
+
+  font-size: 34px;
+
+}
+
+.guide-v2-info-banner strong {
+
+  display: block;
+
+  margin-bottom: 3px;
+
+  font-size: 15px;
+
+}
+
+.guide-v2-info-banner p {
+
+  margin: 0;
+
+  color: #FFFFFF;
+
+  font-size: 12px;
+  line-height: 1.7;
+
+}
+
+
+/* =========================
+   素材利用ルール
+========================= */
+
+.guide-v2-rule-grid {
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  gap: 12px;
+
+  margin-top: 18px;
+
+}
+
+.guide-v2-rule-item {
+
+  display: flex;
+  align-items: flex-start;
+
+  gap: 10px;
+
+  padding: 16px;
+
+  border-radius: 10px;
+
+}
+
+.guide-v2-rule-ok {
+
+  background: #EFF8F1;
+
+  border: 1px solid #D6EBDD;
+
+}
+
+.guide-v2-rule-ng {
+
+  background: #FFF1F0;
+
+  border: 1px solid #F2D8D5;
+
+}
+
+.guide-v2-rule-item > .material-symbols-outlined {
+
+  flex-shrink: 0;
+
+  font-size: 22px;
+
+}
+
+.guide-v2-rule-ok > .material-symbols-outlined {
+
+  color: #238449;
+
+}
+
+.guide-v2-rule-ng > .material-symbols-outlined {
+
+  color: #C63232;
+
+}
+
+.guide-v2-rule-item strong {
+
+  display: block;
+
+  margin-bottom: 9px;
+
+  font-size: 13px;
+
+}
+
+.guide-v2-rule-item p {
+
+  margin: 0;
+
+  font-size: 12px;
+  line-height: 2;
+
+  color: #514945;
+
+}
+
+
+/* =========================
+   ページ下部
+========================= */
+
+.guide-v2-footer {
+
+  padding: 35px 20px;
+
+  margin-top: 35px;
+
+  background: #FFF5F3;
+
+  border: 1px solid #F0DEDA;
+  border-radius: 15px;
+
+  text-align: center;
+
+}
+
+.guide-v2-footer > .material-symbols-outlined {
+
+  color: var(--guide-primary);
+
+  font-size: 35px;
+
+}
+
+.guide-v2-footer h3 {
+
+  margin: 8px 0;
+
+  color: var(--guide-text);
+
+  font-size: 20px;
+  font-weight: 800;
+
+}
+
+.guide-v2-footer p {
+
+  margin: 0 0 20px;
+
+  color: var(--guide-muted);
+
+  font-size: 13px;
+
+}
+
+.guide-v2-footer button {
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  padding: 12px 23px;
+
+  background: var(--guide-primary);
+
+  border: none;
+  border-radius: 9px;
+
+  color: #FFFFFF;
+
+  font-size: 13px;
+  font-weight: 800;
+
+  cursor: pointer;
+
+  transition: background 0.2s;
+
+}
+
+.guide-v2-footer button:hover {
+
+  background: var(--guide-primary-dark);
+
+}
+
+.guide-v2-footer button .material-symbols-outlined {
+
+  font-size: 19px;
+
+}
+
+
+/* =========================
+   スマートフォン対応
+========================= */
+
+@media screen and (max-width: 600px) {
+
+  .guide-v2 {
+
+    font-size: 14px;
+
+  }
+
+  .guide-v2-hero {
+
+    padding: 25px 20px;
+
+    border-radius: 13px;
+
+  }
+
+  .guide-v2-hero h2 {
+
+    font-size: 25px;
+
+  }
+
+  .guide-v2-hero > p {
+
+    font-size: 13px;
+
+  }
+
+  .guide-v2-hero-note {
+
+    font-size: 11px;
+
+  }
+
+
+  /* ナビ */
+
+  .guide-v2-nav {
+
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 8px;
+
+    margin-bottom: 35px;
+
+  }
+
+  .guide-v2-nav a {
+
+    min-height: 72px;
+
+    font-size: 12px;
+
+  }
+
+
+  /* セクション */
+
+  .guide-v2-section {
+
+    margin-bottom: 40px;
+
+  }
+
+  .guide-v2-section-heading {
+
+    gap: 12px;
+
+    margin-bottom: 17px;
+
+  }
+
+  .guide-v2-section-number {
+
+    width: 41px;
+    height: 41px;
+
+    font-size: 16px;
+
+  }
+
+  .guide-v2-section-heading h3 {
+
+    font-size: 19px;
+
+  }
+
+  .guide-v2-section-heading p {
+
+    font-size: 11px;
+
+  }
+
+
+  /* カード */
+
+  .guide-v2-card {
+
+    padding: 18px 16px;
+
+    margin-bottom: 12px;
+
+  }
+
+  .guide-v2-card-heading {
+
+    gap: 8px;
+
+  }
+
+  .guide-v2-card-heading h4 {
+
+    font-size: 15px;
+
+  }
+
+  .guide-v2-badge {
+
+    font-size: 8px;
+
+    padding: 3px 7px;
+
+  }
+
+  .guide-v2-card > p {
+
+    font-size: 13px;
+
+  }
+
+
+  /* ツール */
+
+  .guide-v2-tool-card {
+
+    padding: 19px 16px;
+
+    margin-bottom: 15px;
+
+  }
+
+  .guide-v2-tool-icon {
+
+    width: 45px;
+    height: 45px;
+
+  }
+
+  .guide-v2-tool-icon .material-symbols-outlined {
+
+    font-size: 25px;
+
+  }
+
+  .guide-v2-tool-title h4 {
+
+    font-size: 15px;
+
+  }
+
+  .guide-v2-tool-description {
+
+    font-size: 13px;
+
+  }
+
+
+  /* 手順 */
+
+  .guide-v2-step-list {
+
+    padding: 14px 13px;
+
+  }
+
+  .guide-v2-step-list p {
+
+    font-size: 12px;
+
+  }
+
+
+  /* 利用規約 */
+
+  .guide-v2-rule-grid {
+
+    grid-template-columns: 1fr;
+
+  }
+
+
+  /* バナー */
+
+  .guide-v2-info-banner {
+
+    padding: 18px 15px;
+
+    gap: 11px;
+
+  }
+
+  .guide-v2-info-banner > .material-symbols-outlined {
+
+    font-size: 28px;
+
+  }
+
+  .guide-v2-info-banner strong {
+
+    font-size: 13px;
+
+  }
+
+  .guide-v2-info-banner p {
+
+    font-size: 11px;
+
+  }
+
+
+  /* フッター */
+
+  .guide-v2-footer {
+
+    padding: 27px 15px;
+
+  }
+
+  .guide-v2-footer h3 {
+
+    font-size: 18px;
+
+  }
+
+  .guide-v2-footer p {
+
+    font-size: 12px;
+
+  }
+
+}
+
+
+/* =========================
+   動きを減らす設定
+========================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .guide-v2 * {
+
+    scroll-behavior: auto !important;
+    transition: none !important;
+
+  }
+
+}
