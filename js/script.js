@@ -1166,7 +1166,7 @@ function openCardTool(){
 
         <div class="form-group">
           <label>推し歴</label>
-          <small>例）推し歴3年</small>
+          <small>例）3年/2年半</small>
           <input type="text" id="history" oninput="updateState()">
         </div>
 
@@ -1211,7 +1211,7 @@ function openCardTool(){
           <label>好きな動画</label>
 
           <small>
-            YouTubeの動画URLを入力すると、タイトルを自動取得します。
+            YouTubeの動画URLを入力すると、タイトルを自動取得します。動画は1本のみです。
           </small>
 
           <input
