@@ -1154,24 +1154,25 @@ function openCardTool(){
         
         <div class="form-group">
           <label>作成者</label>
-          <small>名前やIDなど</small>
+          <small>SNSの名前やIDなどを入力</small>
           <input type="text" id="creator" oninput="updateState()">
         </div>
 
         <div class="form-group">
           <label>推し</label>
-          <small>複数OK・自由入力</small>
+          <small>自由入力</small>
           <input type="text" id="oshi" oninput="updateState()">
         </div>
 
         <div class="form-group">
           <label>推し歴</label>
+          <small>例）推し歴3年</small>
           <input type="text" id="history" oninput="updateState()">
         </div>
 
         <div class="form-group">
           <label>好きなペア</label>
-          <small>選択式</small>
+          <small>箱推し/2人ペア/3人ペア/暴れ部 の中から選択</small>
           <select id="pair" onchange="updateState()">
             <option value="">選択してください</option>
             <option>箱推し🦍🍆🍌☃️🐷</option>
@@ -1201,7 +1202,7 @@ function openCardTool(){
 
         <div class="form-group">
           <label>好きなところ・きっかけ</label>
-          <small>長文OK・改行はスペースで</small>
+          <small>長文・改行OK（文字サイズが自動で調整されます）</small>
           <textarea id="reason" oninput="updateState()"></textarea>
         </div>
 
@@ -1235,11 +1236,13 @@ function openCardTool(){
 
         <div class="form-group">
           <label>好きなキャラ</label>
+          <small>例）ワオキツネザルぼんちゃん</small>
           <input type="text" id="character" oninput="updateState()">
         </div>
 
         <div class="form-group">
           <label>好きなシリーズ</label>
+          <small>例）大富豪おじいちゃんシリーズ</small>
           <input type="text" id="series" oninput="updateState()">
         </div>
 
@@ -1396,7 +1399,7 @@ async function drawCanvas(){
     cardState.creator,
     {
       x: 1280,
-      y: 20,
+      y: 30,
       width: 680,
       height: 90,
       fontSize: 65,
@@ -1414,9 +1417,9 @@ async function drawCanvas(){
     ctx,
     cardState.oshi,
     {
-      x: 665,
+      x: 675,
       y: 137,
-      width: 1140,
+      width: 1120,
       height: 120,
       fontSize: 65,
       minFontSize: 28,
@@ -1433,9 +1436,9 @@ async function drawCanvas(){
     ctx,
     cardState.history,
     {
-      x: 390,
+      x: 420,
       y: 290,
-      width: 410,
+      width: 350,
       height: 120,
       fontSize: 60,
       minFontSize: 24,
@@ -1452,7 +1455,7 @@ async function drawCanvas(){
     ctx,
     cardState.pair,
     {
-      x: 1218,
+      x: 1238,
       y: 290,
       width: 710,
       height: 120,
@@ -1471,9 +1474,9 @@ async function drawCanvas(){
     ctx,
     cardState.reason,
     {
-      x: 58,
+      x: 88,
       y: 494,
-      width: 740,
+      width: 700,
       height: 392,
       fontSize: 45,
       minFontSize: 20,
@@ -1490,9 +1493,9 @@ async function drawCanvas(){
     ctx,
     cardState.video,
     {
-      x: 860,
+      x: 890,
       y: 494,
-      width: 1065,
+      width: 1000,
       height: 165,
       fontSize: 45,
       minFontSize: 18,
@@ -1509,9 +1512,9 @@ async function drawCanvas(){
     ctx,
     cardState.character,
     {
-      x: 860,
+      x: 890,
       y: 750,
-      width: 1065,
+      width: 1000,
       height: 123,
       fontSize: 50,
       minFontSize: 24,
@@ -1528,10 +1531,10 @@ async function drawCanvas(){
     ctx,
     cardState.series,
     {
-      x: 860,
+      x: 890,
       y: 963,
-      width: 1065,
-      height: 121,
+      width: 1000,
+      height: 123,
       fontSize: 50,
       minFontSize: 24,
       align: "left"
@@ -1539,6 +1542,7 @@ async function drawCanvas(){
   );
 
 }
+
   
 function updateState(){
 
