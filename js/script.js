@@ -1977,13 +1977,16 @@ async function downloadCard(){
 
 function shareCardToX(){
 
-  const text = `非公式ファンサイト #ドズル社データベース で #ドズル社自己紹介カード を作成しました！
-🔗 https://dzl-database.github.io/#profile-maker`;
+  const text =
+    "#ドズル社自己紹介カード を作成しました！\n\n" +
+    "https://github.io" +
+    "#ドズル社データベース";
 
   const url = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text);
 
   window.open(url, "_blank");
 }
+
 
 /* =========================
    ドズル社 年表
