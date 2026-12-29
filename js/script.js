@@ -1118,6 +1118,7 @@ const cardState = {
   pair: "",
   reason: "",
   video: "",
+  videoUrl: "",
   character: "",
   series: ""
 };
@@ -1205,9 +1206,31 @@ function openCardTool(){
         </div>
 
         <div class="form-group">
+
           <label>好きな動画</label>
-          <small>長文OK・コピペ推奨</small>
-          <textarea id="video" oninput="updateState()"></textarea>
+
+          <small>
+            YouTubeの動画URLを入力すると、タイトルを自動取得します。
+          </small>
+
+          <input
+            type="url"
+            id="videoUrl"
+            placeholder="https://www.youtube.com/watch?v=..."
+            oninput="handleVideoUrlInput()"
+          >
+
+          <p
+            id="videoStatus"
+            style="
+              font-size:12px;
+              color:#666;
+              margin-top:5px;
+            "
+          >
+            YouTubeの動画URLを入力してください。
+          </p>
+
         </div>
 
         <div class="form-group">
@@ -1271,91 +1294,284 @@ function openCardTool(){
   document.getElementById("history").value = cardState.history || "";
   document.getElementById("pair").value = cardState.pair || "";
   document.getElementById("reason").value = cardState.reason || "";
-  document.getElementById("video").value = cardState.video || "";
+
+  document.getElementById("videoUrl").value =
+    cardState.videoUrl || "";
+
+  const videoStatus =
+    document.getElementById("videoStatus");
+
+  if(cardState.videoUrl){
+
+    videoStatus.textContent =
+      cardState.video
+        ? "取得済み：" + cardState.video
+        : "動画タイトルを取得できます。";
+
+  }
+
   document.getElementById("character").value = cardState.character || "";
   document.getElementById("series").value = cardState.series || "";
 
   drawCanvas();
 }
 
+/* ================================================
+   自己紹介カード描画
+================================================ */
+
 async function drawCanvas(){
 
-  const canvas = document.getElementById("cardCanvas");
+  const canvas =
+    document.getElementById("cardCanvas");
+
   if(!canvas) return;
 
   const ctx = canvas.getContext("2d");
 
-  // 🔥 フォント読み込み待機（超重要）
-  await Promise.all([
-    document.fonts.load("bold 65px 'M PLUS Rounded 1c'"),
-    document.fonts.load("bold 60px 'M PLUS Rounded 1c'"),
-    document.fonts.load("bold 50px 'M PLUS Rounded 1c'"),
-    document.fonts.load("bold 45px 'M PLUS Rounded 1c'")
-  ]);
+  // フォント読み込み
+  await document.fonts.load(
+    "bold 65px 'M PLUS Rounded 1c'"
+  );
+
+  await document.fonts.load(
+    "bold 45px 'M PLUS Rounded 1c'"
+  );
+
 
   // 背景画像
   const img = new Image();
+
   img.src = `images/bg${cardState.bg}.jpg`;
 
-  // 🔥 画像読み込みもawait
-  await new Promise((resolve) => {
+  await new Promise((resolve, reject) => {
+
     img.onload = resolve;
+
+    img.onerror = reject;
+
   });
 
+
   // 背景描画
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  ctx.drawImage(img, 0, 0, 2000, 1126);
+  ctx.clearRect(
+    0,
+    0,
+    canvas.width,
+    canvas.height
+  );
 
-  // 🔥 うっすら白レイヤー
-  ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(
+    img,
+    0,
+    0,
+    2000,
+    1126
+  );
 
-  // フォント設定
+
+  // 白レイヤー
+  ctx.fillStyle =
+    "rgba(255,255,255,0.08)";
+
+  ctx.fillRect(
+    0,
+    0,
+    2000,
+    1126
+  );
+
+
   ctx.fillStyle = "#000";
 
-  // --- テキスト描画 ---
   ctx.textAlign = "left";
-  ctx.font = "bold 65px 'M PLUS Rounded 1c'";
-  drawText(ctx, cardState.creator, 1290, 100, 1200);
 
-  ctx.textAlign = "center";
-  ctx.font = "bold 65px 'M PLUS Rounded 1c'";
-  drawText(ctx, cardState.oshi, 1217, 217, 1200);
 
-  ctx.font = "bold 60px 'M PLUS Rounded 1c'";
-  drawText(ctx, cardState.history, 598, 369, 1200);
+  /* ================================================
+     ① 作成者
+  ================================================ */
 
-  ctx.font = "bold 60px 'M PLUS Rounded 1c'";
-  drawText(ctx, cardState.pair, 1587, 369, 1200);
+  drawAutoFitText(
+    ctx,
+    cardState.creator,
+    {
+      x: 1280,
+      y: 20,
+      width: 680,
+      height: 90,
+      fontSize: 65,
+      minFontSize: 28,
+      align: "left"
+    }
+  );
 
-  ctx.textAlign = "left";
-  ctx.font = "bold 45px 'M PLUS Rounded 1c'";
-  drawMultilineText(ctx, cardState.reason, 105, 569, 666, 70);
 
-  ctx.font = "bold 45px 'M PLUS Rounded 1c'";
-  drawMultilineText(ctx, cardState.video, 903, 560, 1000, 70);
+  /* ================================================
+     ② 推し
+  ================================================ */
 
-  ctx.font = "bold 50px 'M PLUS Rounded 1c'";
-  drawText(ctx, cardState.character, 903, 827, 1200);
+  drawAutoFitText(
+    ctx,
+    cardState.oshi,
+    {
+      x: 665,
+      y: 137,
+      width: 1140,
+      height: 120,
+      fontSize: 65,
+      minFontSize: 28,
+      align: "center"
+    }
+  );
 
-  ctx.font = "bold 50px 'M PLUS Rounded 1c'";
-  drawText(ctx, cardState.series, 903, 1044, 1200);
+
+  /* ================================================
+     ③ 推し歴
+  ================================================ */
+
+  drawAutoFitText(
+    ctx,
+    cardState.history,
+    {
+      x: 390,
+      y: 290,
+      width: 410,
+      height: 120,
+      fontSize: 60,
+      minFontSize: 24,
+      align: "center"
+    }
+  );
+
+
+  /* ================================================
+     ④ 好きなペア
+  ================================================ */
+
+  drawAutoFitText(
+    ctx,
+    cardState.pair,
+    {
+      x: 1218,
+      y: 290,
+      width: 710,
+      height: 120,
+      fontSize: 60,
+      minFontSize: 24,
+      align: "center"
+    }
+  );
+
+
+  /* ================================================
+     ⑤ 好きなところ・きっかけ
+  ================================================ */
+
+  drawAutoFitText(
+    ctx,
+    cardState.reason,
+    {
+      x: 58,
+      y: 494,
+      width: 740,
+      height: 392,
+      fontSize: 45,
+      minFontSize: 20,
+      align: "left"
+    }
+  );
+
+
+  /* ================================================
+     ⑥ 好きな動画
+  ================================================ */
+
+  drawAutoFitText(
+    ctx,
+    cardState.video,
+    {
+      x: 860,
+      y: 494,
+      width: 1065,
+      height: 165,
+      fontSize: 45,
+      minFontSize: 18,
+      align: "left"
+    }
+  );
+
+
+  /* ================================================
+     ⑦ 好きなキャラ
+  ================================================ */
+
+  drawAutoFitText(
+    ctx,
+    cardState.character,
+    {
+      x: 860,
+      y: 750,
+      width: 1065,
+      height: 123,
+      fontSize: 50,
+      minFontSize: 24,
+      align: "left"
+    }
+  );
+
+
+  /* ================================================
+     ⑧ 好きなシリーズ
+  ================================================ */
+
+  drawAutoFitText(
+    ctx,
+    cardState.series,
+    {
+      x: 860,
+      y: 963,
+      width: 1065,
+      height: 121,
+      fontSize: 50,
+      minFontSize: 24,
+      align: "left"
+    }
+  );
+
 }
   
 function updateState(){
 
-  cardState.creator = document.getElementById("creator").value;
-  cardState.oshi = document.getElementById("oshi").value;
-  cardState.history = document.getElementById("history").value;
-  cardState.pair = document.getElementById("pair").value;
-  cardState.reason = document.getElementById("reason").value;
-  cardState.video = document.getElementById("video").value;
-  cardState.character = document.getElementById("character").value;
-  cardState.series = document.getElementById("series").value;
+  cardState.creator =
+    document.getElementById("creator").value;
 
-  localStorage.setItem("cardData", JSON.stringify(cardState));
+  cardState.oshi =
+    document.getElementById("oshi").value;
+
+  cardState.history =
+    document.getElementById("history").value;
+
+  cardState.pair =
+    document.getElementById("pair").value;
+
+  cardState.reason =
+    document.getElementById("reason").value;
+
+  cardState.character =
+    document.getElementById("character").value;
+
+  cardState.series =
+    document.getElementById("series").value;
+
+
+  localStorage.setItem(
+    "cardData",
+    JSON.stringify(cardState)
+  );
+
 
   drawCanvas();
+
 }
 
 function selectBg(num){
@@ -1367,32 +1583,363 @@ function selectBg(num){
   drawCanvas();
 }
 
-function drawText(ctx, text, x, y, maxWidth){
-  ctx.fillText(text || "", x, y, maxWidth);
+/* ================================================
+   YouTube動画タイトル取得
+================================================ */
+
+let videoFetchToken = 0;
+let videoFetchTimer = null;
+
+
+function handleVideoUrlInput(){
+
+  const input =
+    document.getElementById("videoUrl");
+
+  const status =
+    document.getElementById("videoStatus");
+
+  const url = input.value.trim();
+
+  cardState.videoUrl = url;
+
+  clearTimeout(videoFetchTimer);
+
+  localStorage.setItem(
+    "cardData",
+    JSON.stringify(cardState)
+  );
+
+  if(!url){
+
+    cardState.video = "";
+
+    status.textContent =
+      "YouTubeの動画URLを入力してください。";
+
+    drawCanvas();
+
+    return;
+  }
+
+  if(!isYouTubeUrl(url)){
+
+    status.textContent =
+      "YouTubeの動画URLを入力してください。";
+
+    return;
+  }
+
+  status.textContent =
+    "動画タイトルを取得しています...";
+
+  const token = ++videoFetchToken;
+
+  videoFetchTimer = setTimeout(() => {
+
+    fetchYouTubeTitle(url, token);
+
+  }, 500);
+
 }
 
-function drawMultilineText(ctx, text, x, y, maxWidth, lineHeight){
+
+/* YouTube URL判定 */
+
+function isYouTubeUrl(url){
+
+  try{
+
+    const parsed = new URL(url);
+
+    const host = parsed.hostname.replace(/^www\./, "");
+
+    return (
+      host === "youtube.com" ||
+      host === "m.youtube.com" ||
+      host === "youtu.be"
+    );
+
+  }catch{
+
+    return false;
+
+  }
+
+}
+
+
+/* 動画タイトル取得 */
+
+async function fetchYouTubeTitle(url, token){
+
+  const status =
+    document.getElementById("videoStatus");
+
+  try{
+
+    let data;
+
+    // YouTube公式oEmbed API
+    try{
+
+      const response = await fetch(
+        "https://www.youtube.com/oembed?url=" +
+        encodeURIComponent(url) +
+        "&format=json"
+      );
+
+      if(!response.ok){
+
+        throw new Error("YouTube API error");
+
+      }
+
+      data = await response.json();
+
+    }catch{
+
+      // 取得できない場合の代替手段
+      const response = await fetch(
+        "https://noembed.com/embed?url=" +
+        encodeURIComponent(url)
+      );
+
+      if(!response.ok){
+
+        throw new Error("Title fetch error");
+
+      }
+
+      data = await response.json();
+
+    }
+
+    // 古いリクエストの結果なら無視
+    if(token !== videoFetchToken) return;
+
+    if(!data.title){
+
+      throw new Error("Title not found");
+
+    }
+
+    cardState.video = data.title;
+
+    cardState.videoUrl = url;
+
+    localStorage.setItem(
+      "cardData",
+      JSON.stringify(cardState)
+    );
+
+    status.textContent =
+      "取得完了：" + data.title;
+
+    status.style.color = "#16803C";
+
+    await drawCanvas();
+
+  }catch(error){
+
+    if(token !== videoFetchToken) return;
+
+    status.textContent =
+      "タイトルを取得できませんでした。URLを確認してください。";
+
+    status.style.color = "#D00000";
+
+  }
+
+}
+
+/* ================================================
+   自動文字サイズ調整・改行対応
+================================================ */
+
+function drawAutoFitText(ctx, text, options){
 
   if(!text) return;
 
-  const chars = text.split("");
-  let line = "";
-  let currentY = y;
+  const {
+    x,
+    y,
+    width,
+    height,
+    fontSize = 45,
+    minFontSize = 20,
+    align = "left"
+  } = options;
 
-  for(let i=0; i<chars.length; i++){
-    const testLine = line + chars[i];
-    const metrics = ctx.measureText(testLine);
 
-    if(metrics.width > maxWidth){
-      ctx.fillText(line, x, currentY);
-      line = chars[i];
-      currentY += lineHeight;
-    }else{
-      line = testLine;
-    }
+  // 文字単位で分割
+  const segmenter =
+    typeof Intl.Segmenter !== "undefined"
+      ? new Intl.Segmenter("ja", {
+          granularity: "grapheme"
+        })
+      : null;
+
+
+  function splitChars(value){
+
+    return segmenter
+      ? Array.from(segmenter.segment(value), item => item.segment)
+      : Array.from(value);
+
   }
 
-  ctx.fillText(line, x, currentY);
+
+  // 指定サイズで改行位置を計算
+  function createLines(size){
+
+    ctx.font =
+      `bold ${size}px 'M PLUS Rounded 1c'`;
+
+    const paragraphs = text.split(/\r\n|\r|\n/);
+
+    const lines = [];
+
+
+    paragraphs.forEach(paragraph => {
+
+      let line = "";
+
+      const chars = splitChars(paragraph);
+
+      chars.forEach(char => {
+
+        const testLine = line + char;
+
+        const lineWidth =
+          ctx.measureText(testLine).width;
+
+        if(lineWidth > width && line){
+
+          lines.push(line);
+
+          line = char;
+
+        }else{
+
+          line = testLine;
+
+        }
+
+      });
+
+      lines.push(line);
+
+    });
+
+
+    return lines;
+
+  }
+
+
+  // 文字サイズを調整
+  let currentSize = fontSize;
+
+  let lines = [];
+
+  let lineHeight = 0;
+
+
+  while(currentSize >= minFontSize){
+
+    lines = createLines(currentSize);
+
+    lineHeight = currentSize * 1.35;
+
+    const totalHeight =
+      lines.length * lineHeight;
+
+    const maxLineWidth = Math.max(
+      0,
+      ...lines.map(line =>
+        ctx.measureText(line).width
+      )
+    );
+
+
+    if(
+      totalHeight <= height &&
+      maxLineWidth <= width
+    ){
+
+      break;
+
+    }
+
+    currentSize -= 1;
+
+  }
+
+
+  // 最小サイズでも収まらない場合は描画しない
+  // （枠外へのはみ出しを防止）
+  if(currentSize < minFontSize){
+
+    currentSize = minFontSize;
+
+    lines = createLines(currentSize);
+
+    lineHeight = currentSize * 1.35;
+
+  }
+
+
+  ctx.font =
+    `bold ${currentSize}px 'M PLUS Rounded 1c'`;
+
+  ctx.textAlign = align;
+
+  ctx.textBaseline = "middle";
+
+
+  // 左寄せ・中央寄せ
+  let drawX = x;
+
+  if(align === "center"){
+
+    drawX = x + width / 2;
+
+  }else if(align === "right"){
+
+    drawX = x + width;
+
+  }
+
+
+  // 上下中央配置
+  const totalHeight =
+    lines.length * lineHeight;
+
+  const startY =
+    y + (height - totalHeight) / 2;
+
+
+  // 描画
+  lines.forEach((line, index) => {
+
+    const drawY =
+      startY + index * lineHeight + lineHeight / 2;
+
+    ctx.fillText(
+      line,
+      drawX,
+      drawY
+    );
+
+  });
+
+
+  // 元に戻す
+  ctx.textBaseline = "alphabetic";
+
+  ctx.textAlign = "left";
+
 }
 
 async function downloadCard(){

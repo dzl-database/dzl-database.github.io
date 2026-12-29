@@ -1996,6 +1996,29 @@ font-size:18px;
   padding-left:10px;
 }
 
+#videoUrl{
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  margin-top: 5px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+  background: #fff;
+  transition: 0.2s;
+}
+
+#videoUrl:focus{
+  outline: none;
+  border: 1px solid #000;
+  box-shadow:
+    0 0 0 2px rgba(0,0,0,0.1);
+}
+
+#videoStatus{
+  overflow-wrap: anywhere;
+}
+
 .fan-banner{
   background: #d90000;
   color: #fff;
