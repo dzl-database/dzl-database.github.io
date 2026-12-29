@@ -1979,7 +1979,7 @@ function shareCardToX(){
 
   const text =
     "#ドズル社自己紹介カード を作成しました！\n\n" +
-    "https://github.io" +
+    "https://dzl-database.github.io/#profile-maker\n" +
     "#ドズル社データベース";
 
   const url = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text);
