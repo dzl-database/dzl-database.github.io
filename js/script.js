@@ -1345,7 +1345,7 @@ async function drawCanvas(){
   // 背景画像
   const img = new Image();
 
-  img.src = `images/bg${cardState.bg}.jpg`;
+  img.src = `images/profile-bg${cardState.bg}.jpg`;
 
   await new Promise((resolve, reject) => {
 
