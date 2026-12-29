@@ -1880,7 +1880,7 @@ font-size:18px;
   display:block;
   width:100%;
   max-width:400px;
-  margin: 12px 0 8px 0;
+  margin: 12px auto 8px auto;
   padding:12px;
   font-size:16px;
   font-weight:bold;
