@@ -1475,7 +1475,7 @@ async function drawCanvas(){
     cardState.reason,
     {
       x: 88,
-      y: 494,
+      y: 510,
       width: 680,
       height: 365,
       fontSize: 45,
