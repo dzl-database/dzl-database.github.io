@@ -1477,7 +1477,7 @@ async function drawCanvas(){
       x: 88,
       y: 494,
       width: 680,
-      height: 380,
+      height: 365,
       fontSize: 45,
       minFontSize: 20,
       align: "left"
